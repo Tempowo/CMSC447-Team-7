@@ -114,6 +114,10 @@ body {
     display: flex;
     flex-direction: column;
     gap: 18px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
 }
 
 .sidebar :focus-visible {
@@ -167,7 +171,8 @@ body {
     cursor: not-allowed;
 }
 
-.theme-toggle {
+.theme-toggle,
+.logout-button {
     background: transparent;
     color: var(--sidebar-text);
     border: 1px solid var(--sidebar-text);
@@ -175,6 +180,33 @@ body {
     padding: 8px 10px;
     cursor: pointer;
     font: inherit;
+}
+
+.account {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.account p {
+    margin: 0;
+    font-size: 0.85rem;
+}
+
+.account .theme-toggle {
+    margin-top: 8px;
+}
+
+.access-denied {
+    padding: 32px 24px;
+}
+
+.access-denied h1 {
+    margin: 0 0 8px;
+}
+
+.access-denied a {
+    color: var(--focus);
 }
 
 .main {
@@ -454,6 +486,8 @@ tbody th {
         flex-direction: row;
         flex-wrap: wrap;
         align-items: center;
+        position: static;
+        height: auto;
     }
 
     .nav-list {
