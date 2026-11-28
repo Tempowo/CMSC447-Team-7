@@ -1,27 +1,39 @@
-# Dean of Students Impact Dashboard - Front End (Overview page)
+# Dean of Students Impact Dashboard - Front End
 
 Plain HTML, CSS, and JavaScript. Charts use Chart.js (loaded from a CDN). All numbers are **sample data**.
 
 ## Run it
 1. Open the `frontend/` folder in VS Code and install the **Live Server** extension, then click "Go Live".
    (Or run `python -m http.server` in this folder and open http://localhost:8000.)
-2. Double-clicking `index.html` will NOT work: the browser blocks loading the JSON file. The page shows a message explaining this.
+2. Open `login.html` first. Sample sign-ins (any password works, see "Sign-in (mock)" below): `amorgan` (Administrator), `jrivera` (Unit Staff), `lchen` (inactive account).
+3. Double-clicking a page will NOT work: the browser blocks loading the JSON files. The page shows a message explaining this.
 
 ## Folder layout
 | Path | Purpose |
 |---|---|
-| `index.html` | Page structure |
+| `login.html` | Login page (S1) |
+| `index.html` | Overview page (S2) |
 | `css/styles.css` | Layout and both themes (edit the variables at the top to change colors) |
-| `js/app.js` | Loads the data, draws the table and charts, handles the dropdowns |
+| `js/shell.js` | Shared by every page after login: theme, session, role-based sidebar, Log out, 30-minute timeout |
+| `js/login.js` | Login page: field checks and the mock sign-in |
+| `js/app.js` | Overview page: loads the data, draws the table and charts, handles the dropdowns |
 | `data/sample-data.json` | Fake aggregated numbers (no student-level records) |
+| `data/sample-users.json` | Fake accounts for the mock sign-in |
 | `tools/make_sample_data.py` | Regenerates the sample data: `python tools/make_sample_data.py` |
 
 ## What is on the Overview page
 Key numbers, a unit table, participation by population (with the overall rate shown under it), Retriever Essentials unique vs. repeat students by month, unit share, and students served by unit across semesters.
 The sample data is built so the numbers agree with each other (for example, undergraduate + graduate participants equal the unique students reached).
 
+## Sign-in (mock)
+There is no backend yet, so sign-in is a stand-in. `login.js` accepts any non-empty password for a known, active username in `data/sample-users.json`. The signed-in user is kept in the browser tab's `sessionStorage` so the screens can be built and shown. Real sign-in, sessions, and role checks must be done by the server (SRS 7.1.1, 7.1.2); hiding a page in the sidebar is not security.
+- Administrators see: Overview, Unit pages, Engagement & Belonging, Upload History, Administration.
+- Unit Staff see: their unit's page, Upload Data, Upload History.
+- Pages that are not built yet are greyed out in the sidebar (`isBuilt: false` in `js/shell.js`). Set it to `true` when a page ships.
+- Opening a page your role cannot open shows "Access denied". After 30 minutes without a click or key press, the next action returns to the login page.
+
 ## Themes
-Click the sidebar button to switch between `umbc` (black/gold, light content) and `rt` (dark slate like UMBC RT). The choice is remembered in the browser.
+Click the sidebar button (above Log out) to switch between `umbc` (black/gold, light content) and `rt` (dark slate like UMBC RT). The choice is remembered in the browser.
 
 ## Connecting real data later
 Only `DATA_URL` and `loadData()` in `js/app.js` should need to change (for example, to a Python API endpoint). Keep the JSON shape the same, or update the render functions to match.
