@@ -1,5 +1,6 @@
 // Dean of Students Impact Dashboard - Overview page
 // Reads one JSON file of aggregated numbers and draws the table and charts.
+// Shared helpers (number formatting, theme colors, chart drawing) are in js/common.js.
 // To use real data later, only DATA_URL (and the loadData function) should need to change.
 
 // ===== Constants =====
@@ -7,11 +8,9 @@
 const DATA_URL = "data/sample-data.json";
 const PAGE_ID = "overview";
 const ALL_UNITS_KEY = "all";
-const PERCENT_DECIMALS = 1;
 const NO_CHANGE_TEXT = "-";
 const LINE_TENSION = 0.25;
 const REPEAT_LINE_DASH = [6, 4];
-const SERIES_COLOR_COUNT = 7;
 const POINT_STYLES = ["circle", "rect", "triangle", "rectRot", "star", "cross", "crossRot"];
 const POINT_RADIUS = 5;
 
@@ -21,8 +20,7 @@ const state = {
     data: null,
     semester: null,
     participationUnit: ALL_UNITS_KEY,
-    shareAsEnrollment: false,
-    charts: {}
+    shareAsEnrollment: false
 };
 
 // ===== Page elements (looked up once by cacheElements, then reused) =====
@@ -62,32 +60,6 @@ function cacheElements() {
 }
 
 // ===== Small helpers =====
-
-// Name: formatNumber
-// Desc: Formats a whole number with commas (example: 5230 becomes 5,230).
-// Precondition: value is a number.
-// Postcondition: Returns the formatted text.
-function formatNumber(value) {
-
-    // Adds the commas
-    const formatted = value.toLocaleString("en-US");
-
-    return formatted;
-
-}
-
-// Name: formatPercent
-// Desc: Formats a fraction as a percent (example: 0.372 becomes 37.2%).
-// Precondition: fraction is a number (0.5 means 50%).
-// Postcondition: Returns the formatted text.
-function formatPercent(fraction) {
-
-    // Converts to a percent, rounds, and adds the % sign
-    const percentText = (fraction * 100).toFixed(PERCENT_DECIMALS) + "%";
-
-    return percentText;
-
-}
 
 // Name: roundPercent
 // Desc: Rounds a percent value (already multiplied by 100) for use in a chart.
@@ -168,45 +140,6 @@ function getPreviousSemester() {
 
 }
 
-// Name: fillSelect
-// Desc: Fills a <select> element with options and selects one of them.
-// Precondition: selectElement exists; options is a list of {value, label}.
-// Postcondition: The dropdown shows the options with selectedValue chosen.
-function fillSelect(selectElement, options, selectedValue) {
-
-    // Removes any old options
-    selectElement.textContent = "";
-
-    // Adds one <option> per entry
-    for (let i = 0; i < options.length; i++) {
-        const optionElement = document.createElement("option");
-        optionElement.value = options[i].value;
-        optionElement.textContent = options[i].label;
-        optionElement.selected = (options[i].value === selectedValue);
-        selectElement.appendChild(optionElement);
-    }
-
-}
-
-// Name: makeCell
-// Desc: Creates a table cell (<td> or <th>) holding plain text.
-// Precondition: tagName is "td" or "th"; className may be an empty string.
-// Postcondition: Returns the new cell (not yet added to the page).
-function makeCell(tagName, text, className) {
-
-    const cell = document.createElement(tagName);
-
-    // textContent treats the text as plain text, never as HTML
-    cell.textContent = text;
-
-    if (className !== "") {
-        cell.className = className;
-    }
-
-    return cell;
-
-}
-
 // Name: showError
 // Desc: Shows a readable error message at the top of the page.
 // Precondition: message is text; elements has been filled by cacheElements.
@@ -226,15 +159,8 @@ function showError(message) {
 // Postcondition: Returns the parsed JSON object, or throws an error if it fails.
 async function loadData() {
 
-    // Asks the server for the file and waits for the answer
-    const response = await fetch(DATA_URL);
-
-    if (!response.ok) {
-        throw new Error("Could not load " + DATA_URL + " (status " + response.status + ").");
-    }
-
-    // Turns the file's text into a JavaScript object
-    const data = await response.json();
+    // The shared loader downloads and parses the file
+    const data = await loadJson(DATA_URL);
 
     return data;
 
@@ -242,49 +168,7 @@ async function loadData() {
 
 // ===== Theme =====
 
-// Name: getThemeColors
-// Desc: Reads the current theme's chart colors from the CSS variables.
-// Precondition: A theme is set on the <html> element.
-// Postcondition: Returns an object of color strings for the charts to use.
-function getThemeColors() {
-
-    const styles = getComputedStyle(document.documentElement);
-
-    // Reads the numbered line colors (--chart-series-1, --chart-series-2, and so on)
-    const series = [];
-    for (let i = 1; i <= SERIES_COLOR_COUNT; i++) {
-        series.push(styles.getPropertyValue("--chart-series-" + i).trim());
-    }
-
-    const colors = {
-        bar: styles.getPropertyValue("--chart-bar").trim(),
-        lineA: styles.getPropertyValue("--chart-line-a").trim(),
-        lineB: styles.getPropertyValue("--chart-line-b").trim(),
-        text: styles.getPropertyValue("--chart-text").trim(),
-        grid: styles.getPropertyValue("--chart-grid").trim(),
-        series: series
-    };
-
-    return colors;
-
-}
-
 // ===== Chart helpers =====
-
-// Name: drawChart
-// Desc: Draws a Chart.js chart, replacing any earlier chart with the same key.
-// Precondition: Chart.js is loaded; canvas is a <canvas> element.
-// Postcondition: The chart is drawn and stored in state.charts under chartKey.
-function drawChart(chartKey, canvas, config) {
-
-    // Removes the old chart first so charts do not stack up
-    if (state.charts[chartKey]) {
-        state.charts[chartKey].destroy();
-    }
-
-    state.charts[chartKey] = new Chart(canvas, config);
-
-}
 
 // Name: makeBarData
 // Desc: Builds the labels and values a horizontal bar chart needs.
