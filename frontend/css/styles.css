@@ -236,6 +236,22 @@ body {
     gap: 8px;
 }
 
+.filters {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px 16px;
+}
+
+.filter-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.filter-group[hidden] {
+    display: none;
+}
+
 select {
     font: inherit;
     padding: 6px 8px;
@@ -393,6 +409,10 @@ select {
     padding: 20px 24px 0;
 }
 
+.kpi-row.four {
+    grid-template-columns: repeat(4, 1fr);
+}
+
 .kpi-value {
     margin: 0;
     font-size: 1.9rem;
@@ -496,6 +516,7 @@ tbody th {
     }
 
     .kpi-row,
+    .kpi-row.four,
     .grid {
         grid-template-columns: 1fr;
     }

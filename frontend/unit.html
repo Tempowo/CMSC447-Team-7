@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="umbc">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Unit page - Dean of Students Impact Dashboard</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+    <a class="skip-link" href="#main">Skip to main content</a>
+
+    <div class="app">
+
+        <!-- Sidebar: built by js/shell.js for the signed-in user's role -->
+        <nav class="sidebar" id="sidebar" aria-label="Main navigation"></nav>
+
+        <main id="main" class="main">
+
+            <header class="page-header">
+                <h1 id="unit-title">Unit</h1>
+                <div class="filters">
+
+                    <!-- Only Administrators can switch units; Unit Staff see their own unit -->
+                    <div class="filter-group" id="unit-group" hidden>
+                        <label for="unit-select">Unit</label>
+                        <select id="unit-select"></select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="semester-select">Semester</label>
+                        <select id="semester-select"></select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="from-select">From</label>
+                        <select id="from-select"></select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="to-select">To</label>
+                        <select id="to-select"></select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="source-select">Source</label>
+                        <select id="source-select"></select>
+                    </div>
+
+                </div>
+            </header>
+
+            <p class="banner">Sample data only. These numbers are invented and are not real student data.</p>
+            <p id="error-message" class="error" role="alert" hidden></p>
+
+            <!-- Key numbers -->
+            <section class="kpi-row four" aria-label="Key numbers">
+                <div class="card kpi">
+                    <h2>Unique students</h2>
+                    <p class="kpi-value" id="kpi-unique">-</p>
+                    <p class="kpi-sub" id="kpi-unique-sub"></p>
+                </div>
+                <div class="card kpi">
+                    <h2>Visits</h2>
+                    <p class="kpi-value" id="kpi-visits">-</p>
+                    <p class="kpi-sub" id="kpi-visits-sub"></p>
+                </div>
+                <div class="card kpi">
+                    <h2>Repeat students</h2>
+                    <p class="kpi-value" id="kpi-repeat">-</p>
+                    <p class="kpi-sub" id="kpi-repeat-sub"></p>
+                </div>
+                <div class="card kpi">
+                    <h2 id="kpi-metric-label">Main activity</h2>
+                    <p class="kpi-value" id="kpi-metric">-</p>
+                    <p class="kpi-sub" id="kpi-metric-sub"></p>
+                </div>
+            </section>
+
+        </main>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+    <script src="js/shell.js"></script>
+    <script src="js/common.js"></script>
+    <script src="js/unit.js"></script>
+</body>
+</html>
