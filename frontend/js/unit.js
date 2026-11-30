@@ -18,6 +18,10 @@ const PAGE_TITLE_END = " - Dean of Students Impact Dashboard";
 const VALUE_LABEL_FONT = "12px sans-serif";
 const VALUE_LABEL_GAP = 6;
 const CHART_TOP_PADDING = 22;
+const CSV_MIME_TYPE = "text/csv;charset=utf-8;";
+const CSV_HEADER = ["Population", "Students", "% of population"];
+const CSV_LINE_BREAK = "\r\n";
+const CSV_FORMULA_STARTS = "=+-@\t\r";
 
 // ===== State (everything that can change while the page is open) =====
 
@@ -53,6 +57,9 @@ function cacheElements() {
     elements.fromSelect = document.getElementById("from-select");
     elements.toSelect = document.getElementById("to-select");
     elements.sourceSelect = document.getElementById("source-select");
+    elements.exportMenu = document.getElementById("export-menu");
+    elements.exportCsvButton = document.getElementById("export-csv");
+    elements.exportPdfButton = document.getElementById("export-pdf");
 
     // Key number cards
     elements.kpiUnique = document.getElementById("kpi-unique");
@@ -301,6 +308,8 @@ function setupControls() {
     elements.fromSelect.addEventListener("change", handleFromChange);
     elements.toSelect.addEventListener("change", handleToChange);
     elements.sourceSelect.addEventListener("change", handleSourceChange);
+    elements.exportCsvButton.addEventListener("click", handleExportCsvClick);
+    elements.exportPdfButton.addEventListener("click", handleExportPdfClick);
 
 }
 
@@ -417,6 +426,30 @@ function renderVisitsChart() {
 
 }
 
+// Name: getPopulationRowTexts
+// Desc: Works out the text shown for one population: its students and its percent of the population.
+//       Counts below the limit show as "<10" with no percent, so they cannot be worked out.
+// Precondition: population is an entry from the view's populations list; rangeKey is the selected month range.
+// Postcondition: Returns {students, percent}, both as display text. The table and the CSV export both use this,
+//                so a hidden count can never leak into a file.
+function getPopulationRowTexts(population, rangeKey) {
+
+    const students = population.uniqueByRange[rangeKey];
+
+    let percentText = SMALL_PERCENT_TEXT;
+    if (!isSmallCount(students)) {
+        percentText = formatPercent(students / population.enrolled);
+    }
+
+    const rowTexts = {
+        students: formatCount(students),
+        percent: percentText
+    };
+
+    return rowTexts;
+
+}
+
 // Name: renderPopulationTable
 // Desc: Builds one table row per student population: its students and its share of the population.
 //       Counts below the limit show as "<10" with no percent.
@@ -433,18 +466,12 @@ function renderPopulationTable() {
     // Builds one row for each population
     for (let i = 0; i < view.populations.length; i++) {
         const population = view.populations[i];
-        const students = population.uniqueByRange[rangeKey];
-
-        // A small count hides its percent too, so it cannot be worked out
-        let percentText = SMALL_PERCENT_TEXT;
-        if (!isSmallCount(students)) {
-            percentText = formatPercent(students / population.enrolled);
-        }
+        const rowTexts = getPopulationRowTexts(population, rangeKey);
 
         const row = document.createElement("tr");
         row.appendChild(makeCell("th", population.name, ""));
-        row.appendChild(makeCell("td", formatCount(students), "num"));
-        row.appendChild(makeCell("td", percentText, "num"));
+        row.appendChild(makeCell("td", rowTexts.students, "num"));
+        row.appendChild(makeCell("td", rowTexts.percent, "num"));
         elements.populationTableBody.appendChild(row);
     }
 
@@ -483,6 +510,104 @@ function renderAll() {
         renderVisitsChart();
         renderPopulationTable();
     }
+
+}
+
+// ===== Export =====
+
+// Name: escapeCsvCell
+// Desc: Makes one value safe to put in a CSV file. A value that starts with = + - @ gets a leading
+//       apostrophe so a spreadsheet will not run it as a formula, and a value with a comma, quote,
+//       or line break is wrapped in quotes.
+// Precondition: text is the value as text.
+// Postcondition: Returns the text to write into the CSV.
+function escapeCsvCell(text) {
+
+    let safeText = text;
+
+    // Stops spreadsheet formulas
+    if (safeText.length > 0 && CSV_FORMULA_STARTS.indexOf(safeText.charAt(0)) !== -1) {
+        safeText = "'" + safeText;
+    }
+
+    // Wraps values that contain a comma, a quote, or a line break (quotes are doubled)
+    const needsQuotes = safeText.indexOf(",") !== -1 || safeText.indexOf("\"") !== -1 || safeText.indexOf("\n") !== -1;
+    if (needsQuotes) {
+        safeText = "\"" + safeText.split("\"").join("\"\"") + "\"";
+    }
+
+    return safeText;
+
+}
+
+// Name: buildCsvText
+// Desc: Builds the CSV of the population table for the selected unit, months, and source.
+//       It uses the same display text as the table, so small counts are already hidden.
+// Precondition: state.data, state.unitId, state.semester, the month range, and state.sourceId are set.
+// Postcondition: Returns the whole CSV file as text.
+function buildCsvText() {
+
+    const view = getView();
+    const rangeKey = makeRangeKey(state.startMonth, state.endMonth);
+    const lines = [];
+
+    // Header row
+    const headerCells = [];
+    for (let i = 0; i < CSV_HEADER.length; i++) {
+        headerCells.push(escapeCsvCell(CSV_HEADER[i]));
+    }
+    lines.push(headerCells.join(","));
+
+    // One row per population
+    for (let i = 0; i < view.populations.length; i++) {
+        const population = view.populations[i];
+        const rowTexts = getPopulationRowTexts(population, rangeKey);
+        const rowCells = [escapeCsvCell(population.name), escapeCsvCell(rowTexts.students), escapeCsvCell(rowTexts.percent)];
+        lines.push(rowCells.join(","));
+    }
+
+    const csvText = lines.join(CSV_LINE_BREAK) + CSV_LINE_BREAK;
+
+    return csvText;
+
+}
+
+// Name: getCsvFileName
+// Desc: Builds a file name that says what the file holds, such as
+//       retriever-essentials_Fall2026_Aug2026-Dec2026_all_populations.csv
+// Precondition: state.data, state.unitId, state.semester, the month range, and state.sourceId are set.
+// Postcondition: Returns the file name.
+function getCsvFileName() {
+
+    const months = getPage().months;
+    const semesterText = state.semester.replace(" ", "");
+    const fromText = months[state.startMonth].replace(" ", "");
+    const toText = months[state.endMonth].replace(" ", "");
+
+    const fileName = state.unitId + "_" + semesterText + "_" + fromText + "-" + toText + "_" + state.sourceId + "_populations.csv";
+
+    return fileName;
+
+}
+
+// Name: downloadTextFile
+// Desc: Makes the browser save a text file.
+// Precondition: fileName and text are text; mimeType is a MIME type such as CSV_MIME_TYPE.
+// Postcondition: The browser downloads the file.
+function downloadTextFile(fileName, text, mimeType) {
+
+    // Wraps the text in a file-like object and gives it a temporary address
+    const file = new Blob([text], { type: mimeType });
+    const address = URL.createObjectURL(file);
+
+    // Clicks an invisible link to start the download, then cleans up
+    const link = document.createElement("a");
+    link.href = address;
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(address);
 
 }
 
@@ -556,6 +681,29 @@ function handleSourceChange() {
 
     state.sourceId = elements.sourceSelect.value;
     renderAll();
+
+}
+
+// Name: handleExportCsvClick
+// Desc: Runs when "Download table (CSV)" is clicked.
+// Precondition: setupControls has run.
+// Postcondition: The population table is saved as a CSV file and the menu closes.
+function handleExportCsvClick() {
+
+    downloadTextFile(getCsvFileName(), buildCsvText(), CSV_MIME_TYPE);
+    elements.exportMenu.open = false;
+
+}
+
+// Name: handleExportPdfClick
+// Desc: Runs when "Download page (PDF)" is clicked. Opens the browser's print window, where
+//       "Save as PDF" makes the file. The print styles hide the sidebar and the Export menu.
+// Precondition: setupControls has run.
+// Postcondition: The menu closes and the print window opens.
+function handleExportPdfClick() {
+
+    elements.exportMenu.open = false;
+    window.print();
 
 }
 

@@ -253,6 +253,59 @@ body {
     display: none;
 }
 
+/* ---------- Export menu ---------- */
+
+.export-menu {
+    position: relative;
+}
+
+.export-menu summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--surface);
+    color: var(--text);
+    font-weight: 600;
+}
+
+.export-menu summary::-webkit-details-marker {
+    display: none;
+}
+
+.export-menu summary::after {
+    content: " \25be";
+}
+
+.export-list {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 4px);
+    z-index: 5;
+    min-width: 210px;
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 4px;
+}
+
+.export-list button {
+    background: none;
+    border: 0;
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    padding: 8px 10px;
+    cursor: pointer;
+}
+
+.export-list button:hover {
+    background: var(--bg);
+}
+
 select {
     font: inherit;
     padding: 6px 8px;
@@ -528,4 +581,25 @@ tbody th {
     .grid {
         grid-template-columns: 1fr;
     }
+}
+
+/* ---------- Printing (Export > Download page, then "Save as PDF") ---------- */
+
+@media print {
+
+    body {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .sidebar,
+    .skip-link,
+    .export-menu {
+        display: none;
+    }
+
+    .app {
+        grid-template-columns: 1fr;
+    }
+
 }
