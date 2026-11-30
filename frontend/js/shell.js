@@ -29,14 +29,14 @@ const THEMES = [
 // shown greyed out. labelIsUnitName means the label is the signed-in user's own unit name.
 const ADMIN_NAV = [
     { id: "overview", label: "Overview", href: "index.html", isBuilt: true, labelIsUnitName: false },
-    { id: "unit", label: "Unit pages", href: "unit.html", isBuilt: false, labelIsUnitName: false },
+    { id: "unit", label: "Unit pages", href: "unit.html", isBuilt: true, labelIsUnitName: false },
     { id: "engagement", label: "Engagement & Belonging", href: "engagement.html", isBuilt: false, labelIsUnitName: false },
     { id: "history", label: "Upload History", href: "history.html", isBuilt: false, labelIsUnitName: false },
     { id: "admin", label: "Administration", href: "admin.html", isBuilt: false, labelIsUnitName: false }
 ];
 
 const STAFF_NAV = [
-    { id: "unit", label: "", href: "unit.html", isBuilt: false, labelIsUnitName: true },
+    { id: "unit", label: "", href: "unit.html", isBuilt: true, labelIsUnitName: true },
     { id: "upload", label: "Upload Data", href: "upload.html", isBuilt: false, labelIsUnitName: false },
     { id: "history", label: "Upload History", href: "history.html", isBuilt: false, labelIsUnitName: false }
 ];

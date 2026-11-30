@@ -7,6 +7,7 @@
 
 const DATA_URL = "data/sample-data.json";
 const PAGE_ID = "overview";
+const UNIT_PAGE_ADDRESS = "unit.html?unit=";
 const ALL_UNITS_KEY = "all";
 const NO_CHANGE_TEXT = "-";
 const LINE_TENSION = 0.25;
@@ -264,6 +265,25 @@ function renderKpis() {
 
 }
 
+// Name: makeUnitNameCell
+// Desc: Creates the first cell of a unit row: the unit's name as a link to that unit's page.
+// Precondition: unit is an entry from the data's units list.
+// Postcondition: Returns the new <th> cell (not yet added to the page).
+function makeUnitNameCell(unit) {
+
+    const cell = document.createElement("th");
+    const link = document.createElement("a");
+
+    // textContent keeps the name as plain text; encodeURIComponent keeps the id safe in an address
+    link.href = UNIT_PAGE_ADDRESS + encodeURIComponent(unit.id);
+    link.textContent = unit.name;
+
+    cell.appendChild(link);
+
+    return cell;
+
+}
+
 // Name: renderUnitTable
 // Desc: Builds one table row per unit for the selected semester.
 // Precondition: state.data and state.semester are set.
@@ -303,7 +323,7 @@ function renderUnitTable() {
 
         // Creates the cells and adds the row to the table
         const row = document.createElement("tr");
-        const nameCell = makeCell("th", unit.name, "");
+        const nameCell = makeUnitNameCell(unit);
         nameCell.setAttribute("scope", "row");
         row.appendChild(nameCell);
         row.appendChild(makeCell("td", formatNumber(served), "num"));

@@ -541,6 +541,13 @@ tbody th {
     font-weight: 600;
 }
 
+tbody th a {
+    color: var(--text);
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-underline-offset: 3px;
+}
+
 .num {
     text-align: right;
 }
