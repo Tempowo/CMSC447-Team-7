@@ -15,6 +15,9 @@ const ALL_SOURCES_LABEL = "All sources";
 const NO_VALUE_TEXT = "-";
 const METRIC_SUB_TEXT = "Total for the selected months";
 const PAGE_TITLE_END = " - Dean of Students Impact Dashboard";
+const VALUE_LABEL_FONT = "12px sans-serif";
+const VALUE_LABEL_GAP = 6;
+const CHART_TOP_PADDING = 22;
 
 // ===== State (everything that can change while the page is open) =====
 
@@ -61,6 +64,14 @@ function cacheElements() {
     elements.kpiMetricLabel = document.getElementById("kpi-metric-label");
     elements.kpiMetric = document.getElementById("kpi-metric");
     elements.kpiMetricSub = document.getElementById("kpi-metric-sub");
+
+    // Panels
+    elements.visitsEmpty = document.getElementById("visits-empty");
+    elements.visitsBox = document.getElementById("visits-box");
+    elements.visitsCanvas = document.getElementById("visits-chart");
+    elements.populationEmpty = document.getElementById("population-empty");
+    elements.populationBox = document.getElementById("population-box");
+    elements.populationTableBody = document.getElementById("population-table-body");
 
 }
 
@@ -179,6 +190,53 @@ async function loadData() {
     const data = await loadJson(DATA_URL);
 
     return data;
+
+}
+
+// ===== Chart helpers =====
+
+// Name: drawBarValueLabels
+// Desc: Chart.js plugin step that writes each bar's value just above the bar.
+// Precondition: chart is a bar chart with one dataset.
+// Postcondition: The values are drawn on the chart's canvas.
+function drawBarValueLabels(chart) {
+
+    const colors = getThemeColors();
+    const context = chart.ctx;
+    const bars = chart.getDatasetMeta(0).data;
+    const values = chart.data.datasets[0].data;
+
+    // Saves the canvas settings so the text style does not leak into other drawing
+    context.save();
+    context.fillStyle = colors.text;
+    context.font = VALUE_LABEL_FONT;
+    context.textAlign = "center";
+    context.textBaseline = "bottom";
+
+    // Writes one value above each bar
+    for (let i = 0; i < bars.length; i++) {
+        context.fillText(formatNumber(values[i]), bars[i].x, bars[i].y - VALUE_LABEL_GAP);
+    }
+
+    context.restore();
+
+}
+
+// The plugin object Chart.js uses (it calls drawBarValueLabels after the bars are drawn)
+const VALUE_LABEL_PLUGIN = {
+    id: "valueLabels",
+    afterDatasetsDraw: drawBarValueLabels
+};
+
+// Name: getMonthName
+// Desc: Gets the short month name from a label such as "Aug 2026".
+// Precondition: monthLabel is text with the month name first, then a space.
+// Postcondition: Returns the month name, such as "Aug".
+function getMonthName(monthLabel) {
+
+    const monthName = monthLabel.split(" ")[0];
+
+    return monthName;
 
 }
 
@@ -308,14 +366,123 @@ function renderCards() {
 
 }
 
+// Name: renderVisitsChart
+// Desc: Draws the bar chart of visits for each month in the selected range.
+// Precondition: state.data, state.unitId, state.semester, the month range, and state.sourceId are set.
+// Postcondition: The chart shows one bar per selected month with its value above it.
+function renderVisitsChart() {
+
+    const colors = getThemeColors();
+    const view = getView();
+    const months = getPage().months;
+
+    // Builds the labels and values for the selected months only
+    const labels = [];
+    const values = [];
+    for (let i = state.startMonth; i <= state.endMonth; i++) {
+        labels.push(getMonthName(months[i]));
+        values.push(view.visitsByMonth[i]);
+    }
+
+    drawChart("visits", elements.visitsCanvas, {
+        type: "bar",
+        data: {
+            labels: labels,
+            datasets: [{
+                data: values,
+                backgroundColor: colors.bar
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            layout: { padding: { top: CHART_TOP_PADDING } },
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                x: {
+                    ticks: { color: colors.text },
+                    grid: { display: false }
+                },
+                y: {
+                    beginAtZero: true,
+                    ticks: { color: colors.text },
+                    grid: { color: colors.grid }
+                }
+            }
+        },
+        plugins: [VALUE_LABEL_PLUGIN]
+    });
+
+}
+
+// Name: renderPopulationTable
+// Desc: Builds one table row per student population: its students and its share of the population.
+//       Counts below the limit show as "<10" with no percent.
+// Precondition: state.data, state.unitId, state.semester, the month range, and state.sourceId are set.
+// Postcondition: The table body lists every population.
+function renderPopulationTable() {
+
+    const view = getView();
+    const rangeKey = makeRangeKey(state.startMonth, state.endMonth);
+
+    // Removes the old rows
+    elements.populationTableBody.textContent = "";
+
+    // Builds one row for each population
+    for (let i = 0; i < view.populations.length; i++) {
+        const population = view.populations[i];
+        const students = population.uniqueByRange[rangeKey];
+
+        // A small count hides its percent too, so it cannot be worked out
+        let percentText = SMALL_PERCENT_TEXT;
+        if (!isSmallCount(students)) {
+            percentText = formatPercent(students / population.enrolled);
+        }
+
+        const row = document.createElement("tr");
+        row.appendChild(makeCell("th", population.name, ""));
+        row.appendChild(makeCell("td", formatCount(students), "num"));
+        row.appendChild(makeCell("td", percentText, "num"));
+        elements.populationTableBody.appendChild(row);
+    }
+
+}
+
+// Name: renderEmptyState
+// Desc: Shows "No data for this selection" instead of the chart and table when no students match.
+// Precondition: state.data, state.unitId, state.semester, the month range, and state.sourceId are set.
+// Postcondition: Returns true if the panels are empty (and hides the chart and table), otherwise false.
+function renderEmptyState() {
+
+    const rangeKey = makeRangeKey(state.startMonth, state.endMonth);
+    const isEmpty = getView().uniqueByRange[rangeKey] === 0;
+
+    elements.visitsEmpty.hidden = !isEmpty;
+    elements.visitsBox.hidden = isEmpty;
+    elements.populationEmpty.hidden = !isEmpty;
+    elements.populationBox.hidden = isEmpty;
+
+    return isEmpty;
+
+}
+
 // Name: renderAll
 // Desc: Redraws everything on the page from the current state.
 // Precondition: state.data is loaded and the state values are set.
-// Postcondition: The title and cards match the selected unit, months, and source.
+// Postcondition: The title, cards, chart, and table match the selected unit, months, and source.
 function renderAll() {
 
     renderTitle();
     renderCards();
+
+    // Draws the chart and table only when there is data to show
+    const isEmpty = renderEmptyState();
+    if (!isEmpty) {
+        renderVisitsChart();
+        renderPopulationTable();
+    }
 
 }
 

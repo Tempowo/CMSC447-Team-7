@@ -77,6 +77,40 @@
                 </div>
             </section>
 
+            <div class="grid">
+
+                <!-- Visits by month (left, wider) -->
+                <section class="card">
+                    <h2>Visits by month</h2>
+                    <p class="empty" id="visits-empty" hidden>No data for this selection</p>
+                    <div class="chart-box" id="visits-box">
+                        <canvas id="visits-chart" role="img" aria-label="Bar chart of the number of visits in each selected month"></canvas>
+                    </div>
+                </section>
+
+                <!-- Unique students by population (right) -->
+                <section class="card">
+                    <h2>Unique students by population</h2>
+                    <p class="empty" id="population-empty" hidden>No data for this selection</p>
+                    <div id="population-box">
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Population</th>
+                                        <th scope="col" class="num">Students</th>
+                                        <th scope="col" class="num">% of population</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="population-table-body"></tbody>
+                            </table>
+                        </div>
+                        <p class="note">Counts below 10 are hidden to protect privacy.</p>
+                    </div>
+                </section>
+
+            </div>
+
         </main>
 
     </div>
