@@ -17,6 +17,7 @@ Plain HTML, CSS, and JavaScript. Charts use Chart.js (loaded from a CDN). All nu
 | `js/shell.js` | Shared by every page after login: theme, session, role-based sidebar, Log out, 30-minute timeout |
 | `js/login.js` | Login page: field checks and the mock sign-in |
 | `js/common.js` | Helpers shared by the data pages: number formatting, small-count hiding, dropdown and table helpers, theme colors, chart drawing |
+| `engagement.html`, `js/engagement.js` | Engagement & Belonging page (S4, Administrators only): one card per program, the "2 or more programs" card, and a monthly line chart with a Program filter |
 | `unit.html`, `js/unit.js` | Unit page (S3): key numbers, visits by month, students by population, CSV export |
 | `js/app.js` | Overview page: loads the data, draws the table and charts, handles the dropdowns |
 | `data/sample-data.json` | Fake aggregated numbers (no student-level records) |
@@ -33,11 +34,14 @@ Open it from the sidebar (Unit pages for Administrators, or your unit's name for
 - A student count below 10 shows as "<10" with no percent (BR-22); the table and the CSV file use the same text, so a hidden count never reaches a file.
 - Export > Download page opens the browser's print window; choose "Save as PDF".
 
+## Engagement & Belonging page (S4)
+Administrators only. Pick a semester, a From and To month, and a program. The Program filter changes only the chart; all four cards stay visible. Student counts come from the data for the exact month range and are never added up (BR-21). Counts below 10 show as "<10" on the cards and in the CSV, and months below 10 are left out of the chart (BR-22). The "2 or more programs" number is invented sample data (the SRS has no requirement for it yet).
+
 ## Sign-in (mock)
 There is no backend yet, so sign-in is a stand-in. `login.js` accepts any non-empty password for a known, active username in `data/sample-users.json`. The signed-in user is kept in the browser tab's `sessionStorage` so the screens can be built and shown. Real sign-in, sessions, and role checks must be done by the server (SRS 7.1.1, 7.1.2); hiding a page in the sidebar is not security.
 - Administrators see: Overview, Unit pages, Engagement & Belonging, Upload History, Administration.
 - Unit Staff see: their unit's page, Upload Data, Upload History.
-- Pages that are not built yet (Engagement & Belonging, Upload Data, Upload History, Administration) are greyed out in the sidebar (`isBuilt: false` in `js/shell.js`). Set it to `true` when a page ships.
+- Pages that are not built yet (Upload Data, Upload History, Administration) are greyed out in the sidebar (`isBuilt: false` in `js/shell.js`). Set it to `true` when a page ships.
 - Opening a page your role cannot open shows "Access denied". After 30 minutes without a click or key press, the next action returns to the login page.
 
 ## Themes
