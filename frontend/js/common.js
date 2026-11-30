@@ -1,12 +1,24 @@
 // Dean of Students Impact Dashboard - shared helpers
 // Used by the pages that show data: number formatting, dropdown and table helpers, loading a JSON
-// file, the theme's chart colors, and chart drawing. Load this file after js/shell.js and before
-// the page's own script.
+// file, the theme's chart colors, chart drawing, month names, and CSV file helpers. Load this file
+// after js/shell.js and before the page's own script.
 
 // ===== Constants =====
 
 const PERCENT_DECIMALS = 1;
 const SERIES_COLOR_COUNT = 7;
+const LINE_TENSION = 0.25;
+const POINT_STYLES = ["circle", "rect", "triangle", "rectRot", "star", "cross", "crossRot"];
+const POINT_RADIUS = 5;
+const CSV_MIME_TYPE = "text/csv;charset=utf-8;";
+const CSV_LINE_BREAK = "\r\n";
+const CSV_FORMULA_STARTS = "=+-@\t\r";
+
+// Counts below this limit are hidden to protect privacy (SRS 4.3.10, BR-22). The limit is
+// a team proposal that stakeholders have not confirmed.
+const SMALL_COUNT_LIMIT = 10;
+const SMALL_COUNT_TEXT = "<10";
+const SMALL_PERCENT_TEXT = "\u2014";
 
 // ===== State shared by the helpers =====
 
@@ -38,6 +50,34 @@ function formatPercent(fraction) {
     const percentText = (fraction * 100).toFixed(PERCENT_DECIMALS) + "%";
 
     return percentText;
+
+}
+
+// Name: isSmallCount
+// Desc: Checks whether a student count is too small to show.
+// Precondition: value is a whole number.
+// Postcondition: Returns true if value is below SMALL_COUNT_LIMIT.
+function isSmallCount(value) {
+
+    const isSmall = value < SMALL_COUNT_LIMIT;
+
+    return isSmall;
+
+}
+
+// Name: formatCount
+// Desc: Formats a student count with commas, or "<10" if it is too small to show.
+// Precondition: value is a whole number.
+// Postcondition: Returns the text to display.
+function formatCount(value) {
+
+    let text = SMALL_COUNT_TEXT;
+
+    if (!isSmallCount(value)) {
+        text = formatNumber(value);
+    }
+
+    return text;
 
 }
 
@@ -83,6 +123,19 @@ function makeCell(tagName, text, className) {
 }
 
 // ===== Data =====
+
+// Name: makeRangeKey
+// Desc: Builds the key the sample data uses for a range of months, such as "0-4" for the first
+//       to the fifth month of a semester.
+// Precondition: start and end are month positions with start <= end.
+// Postcondition: Returns the key text.
+function makeRangeKey(start, end) {
+
+    const key = start + "-" + end;
+
+    return key;
+
+}
 
 // Name: loadJson
 // Desc: Downloads a JSON file and turns it into an object.
@@ -145,5 +198,65 @@ function drawChart(chartKey, canvas, config) {
     }
 
     chartStore[chartKey] = new Chart(canvas, config);
+
+}
+
+// ===== Months and files =====
+
+// Name: getMonthName
+// Desc: Gets the short month name from a label such as "Aug 2026".
+// Precondition: monthLabel is text with the month name first, then a space.
+// Postcondition: Returns the month name, such as "Aug".
+function getMonthName(monthLabel) {
+
+    const monthName = monthLabel.split(" ")[0];
+
+    return monthName;
+
+}
+
+// Name: escapeCsvCell
+// Desc: Makes one value safe to put in a CSV file. A value that starts with = + - @ gets a leading
+//       apostrophe so a spreadsheet will not run it as a formula, and a value with a comma, quote,
+//       or line break is wrapped in quotes.
+// Precondition: text is the value as text.
+// Postcondition: Returns the text to write into the CSV.
+function escapeCsvCell(text) {
+
+    let safeText = text;
+
+    // Stops spreadsheet formulas
+    if (safeText.length > 0 && CSV_FORMULA_STARTS.indexOf(safeText.charAt(0)) !== -1) {
+        safeText = "'" + safeText;
+    }
+
+    // Wraps values that contain a comma, a quote, or a line break (quotes are doubled)
+    const needsQuotes = safeText.indexOf(",") !== -1 || safeText.indexOf("\"") !== -1 || safeText.indexOf("\n") !== -1;
+    if (needsQuotes) {
+        safeText = "\"" + safeText.split("\"").join("\"\"") + "\"";
+    }
+
+    return safeText;
+
+}
+
+// Name: downloadTextFile
+// Desc: Makes the browser save a text file.
+// Precondition: fileName and text are text; mimeType is a MIME type such as CSV_MIME_TYPE.
+// Postcondition: The browser downloads the file.
+function downloadTextFile(fileName, text, mimeType) {
+
+    // Wraps the text in a file-like object and gives it a temporary address
+    const file = new Blob([text], { type: mimeType });
+    const address = URL.createObjectURL(file);
+
+    // Clicks an invisible link to start the download, then cleans up
+    const link = document.createElement("a");
+    link.href = address;
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(address);
 
 }

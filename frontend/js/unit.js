@@ -18,10 +18,7 @@ const PAGE_TITLE_END = " - Dean of Students Impact Dashboard";
 const VALUE_LABEL_FONT = "12px sans-serif";
 const VALUE_LABEL_GAP = 6;
 const CHART_TOP_PADDING = 22;
-const CSV_MIME_TYPE = "text/csv;charset=utf-8;";
 const CSV_HEADER = ["Population", "Students", "% of population"];
-const CSV_LINE_BREAK = "\r\n";
-const CSV_FORMULA_STARTS = "=+-@\t\r";
 
 // ===== State (everything that can change while the page is open) =====
 
@@ -234,18 +231,6 @@ const VALUE_LABEL_PLUGIN = {
     id: "valueLabels",
     afterDatasetsDraw: drawBarValueLabels
 };
-
-// Name: getMonthName
-// Desc: Gets the short month name from a label such as "Aug 2026".
-// Precondition: monthLabel is text with the month name first, then a space.
-// Postcondition: Returns the month name, such as "Aug".
-function getMonthName(monthLabel) {
-
-    const monthName = monthLabel.split(" ")[0];
-
-    return monthName;
-
-}
 
 // ===== Controls =====
 
@@ -515,31 +500,6 @@ function renderAll() {
 
 // ===== Export =====
 
-// Name: escapeCsvCell
-// Desc: Makes one value safe to put in a CSV file. A value that starts with = + - @ gets a leading
-//       apostrophe so a spreadsheet will not run it as a formula, and a value with a comma, quote,
-//       or line break is wrapped in quotes.
-// Precondition: text is the value as text.
-// Postcondition: Returns the text to write into the CSV.
-function escapeCsvCell(text) {
-
-    let safeText = text;
-
-    // Stops spreadsheet formulas
-    if (safeText.length > 0 && CSV_FORMULA_STARTS.indexOf(safeText.charAt(0)) !== -1) {
-        safeText = "'" + safeText;
-    }
-
-    // Wraps values that contain a comma, a quote, or a line break (quotes are doubled)
-    const needsQuotes = safeText.indexOf(",") !== -1 || safeText.indexOf("\"") !== -1 || safeText.indexOf("\n") !== -1;
-    if (needsQuotes) {
-        safeText = "\"" + safeText.split("\"").join("\"\"") + "\"";
-    }
-
-    return safeText;
-
-}
-
 // Name: buildCsvText
 // Desc: Builds the CSV of the population table for the selected unit, months, and source.
 //       It uses the same display text as the table, so small counts are already hidden.
@@ -587,27 +547,6 @@ function getCsvFileName() {
     const fileName = state.unitId + "_" + semesterText + "_" + fromText + "-" + toText + "_" + state.sourceId + "_populations.csv";
 
     return fileName;
-
-}
-
-// Name: downloadTextFile
-// Desc: Makes the browser save a text file.
-// Precondition: fileName and text are text; mimeType is a MIME type such as CSV_MIME_TYPE.
-// Postcondition: The browser downloads the file.
-function downloadTextFile(fileName, text, mimeType) {
-
-    // Wraps the text in a file-like object and gives it a temporary address
-    const file = new Blob([text], { type: mimeType });
-    const address = URL.createObjectURL(file);
-
-    // Clicks an invisible link to start the download, then cleans up
-    const link = document.createElement("a");
-    link.href = address;
-    link.download = fileName;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(address);
 
 }
 

@@ -10,10 +10,7 @@ const PAGE_ID = "overview";
 const UNIT_PAGE_ADDRESS = "unit.html?unit=";
 const ALL_UNITS_KEY = "all";
 const NO_CHANGE_TEXT = "-";
-const LINE_TENSION = 0.25;
 const REPEAT_LINE_DASH = [6, 4];
-const POINT_STYLES = ["circle", "rect", "triangle", "rectRot", "star", "cross", "crossRot"];
-const POINT_RADIUS = 5;
 
 // ===== State (everything that can change while the page is open) =====
 
