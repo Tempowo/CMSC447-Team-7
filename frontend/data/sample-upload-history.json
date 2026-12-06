@@ -1,0 +1,136 @@
+{
+  "meta": {
+    "isSample": true,
+    "note": "Invented sample uploads. Not real data."
+  },
+  "units": [
+    {
+      "id": "retriever-essentials",
+      "name": "Retriever Essentials"
+    },
+    {
+      "id": "retriever-care",
+      "name": "Retriever Care Center"
+    },
+    {
+      "id": "student-engagement",
+      "name": "Student Engagement"
+    },
+    {
+      "id": "mosaic",
+      "name": "Mosaic"
+    },
+    {
+      "id": "graduate-student-life",
+      "name": "Graduate Student Life"
+    },
+    {
+      "id": "pride-center",
+      "name": "Pride Center"
+    },
+    {
+      "id": "veteran-student-life",
+      "name": "Veteran Student Life"
+    }
+  ],
+  "uploads": [
+    {
+      "id": "seed-1",
+      "uploadedAt": "2026-11-02T09:14:00",
+      "fileName": "pantry_visits_oct2026.csv",
+      "sourceId": "pantrysoft-visits",
+      "unitId": "retriever-essentials",
+      "uploadedBy": "J. Rivera",
+      "accepted": 1204,
+      "rejected": 3,
+      "sourceName": "PantrySoft visits",
+      "status": "Active"
+    },
+    {
+      "id": "seed-2",
+      "uploadedAt": "2026-10-03T14:40:00",
+      "fileName": "pantry_visits_sep2026.csv",
+      "sourceId": "pantrysoft-visits",
+      "unitId": "retriever-essentials",
+      "uploadedBy": "J. Rivera",
+      "accepted": 1377,
+      "rejected": 0,
+      "sourceName": "PantrySoft visits",
+      "status": "Active"
+    },
+    {
+      "id": "seed-3",
+      "uploadedAt": "2026-10-01T11:02:00",
+      "fileName": "swipe_donations_sep.xlsx",
+      "sourceId": "save-a-swipe",
+      "unitId": "retriever-essentials",
+      "uploadedBy": "K. Patel",
+      "accepted": 298,
+      "rejected": 12,
+      "sourceName": "Save-a-Swipe",
+      "status": "Active"
+    },
+    {
+      "id": "seed-4",
+      "uploadedAt": "2026-09-30T16:55:00",
+      "fileName": "pantry_visits_sep_v1.csv",
+      "sourceId": "pantrysoft-visits",
+      "unitId": "retriever-essentials",
+      "uploadedBy": "J. Rivera",
+      "accepted": 1375,
+      "rejected": 2,
+      "removedAt": "2026-09-30T17:20:00",
+      "removedBy": "J. Rivera",
+      "sourceName": "PantrySoft visits",
+      "status": "Removed"
+    },
+    {
+      "id": "seed-5",
+      "uploadedAt": "2026-09-02T10:21:00",
+      "fileName": "pantry_visits_aug2026.csv",
+      "sourceId": "pantrysoft-visits",
+      "unitId": "retriever-essentials",
+      "uploadedBy": "K. Patel",
+      "accepted": 612,
+      "rejected": 0,
+      "sourceName": "PantrySoft visits",
+      "status": "Active"
+    },
+    {
+      "id": "seed-6",
+      "uploadedAt": "2026-10-20T13:05:00",
+      "fileName": "mosaic_events_oct2026.csv",
+      "sourceId": "mosaic-data",
+      "unitId": "mosaic",
+      "uploadedBy": "D. Okafor",
+      "accepted": 342,
+      "rejected": 5,
+      "sourceName": "Mosaic data",
+      "status": "Active"
+    },
+    {
+      "id": "seed-7",
+      "uploadedAt": "2026-09-18T15:30:00",
+      "fileName": "mosaic_events_sep2026.csv",
+      "sourceId": "mosaic-data",
+      "unitId": "mosaic",
+      "uploadedBy": "D. Okafor",
+      "accepted": 287,
+      "rejected": 0,
+      "sourceName": "Mosaic data",
+      "status": "Active"
+    },
+    {
+      "id": "seed-8",
+      "uploadedAt": "2026-10-27T10:00:00",
+      "fileName": "pride_center_oct2026.csv",
+      "sourceId": "pride-center-data",
+      "unitId": "pride-center",
+      "uploadedBy": "L. Chen",
+      "accepted": 168,
+      "rejected": 1,
+      "sourceName": "Pride Center data",
+      "status": "Active"
+    }
+  ]
+}

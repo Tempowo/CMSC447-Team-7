@@ -3,8 +3,8 @@
 #       Every number is invented (placeholders until stakeholders send real data).
 #       Only aggregated counts are produced - no student-level records.
 # Precondition: Run from the frontend/ folder with Python 3 (no extra packages).
-# Postcondition: Writes data/sample-data.json, data/sample-users.json, and data/sample-upload-rules.json
-#                and prints a short consistency check.
+# Postcondition: Writes data/sample-data.json, data/sample-users.json, data/sample-upload-rules.json, and
+#                data/sample-upload-history.json and prints a short consistency check.
 #                The unit pages (unitPages) and Engagement & Belonging (engagement) data use a
 #                second random generator, so the original Overview numbers never change.
 
@@ -20,6 +20,7 @@ unit_rng = random.Random(UNIT_PAGE_SEED)
 OUTPUT_PATH = "data/sample-data.json"
 USERS_OUTPUT_PATH = "data/sample-users.json"
 UPLOAD_RULES_OUTPUT_PATH = "data/sample-upload-rules.json"
+UPLOAD_HISTORY_OUTPUT_PATH = "data/sample-upload-history.json"
 
 ROLE_ADMIN = "Administrator"
 ROLE_STAFF = "Unit Staff"
@@ -95,6 +96,28 @@ UPLOAD_LEVELS = ["Undergraduate", "Graduate"]
 ESSENTIALS_UPLOAD_SOURCES = [
     {"id": "pantrysoft-visits", "name": "PantrySoft visits", "dateColumn": "visit_date"},
     {"id": "save-a-swipe", "name": "Save-a-Swipe", "dateColumn": "swipe_date"},
+]
+
+# Past uploads shown on the Upload History page (invented). Times are local, written as YYYY-MM-DDTHH:MM:SS.
+# "removedAt" and "removedBy" are set only on an upload that has been removed.
+UPLOAD_HISTORY = [
+    {"id": "seed-1", "uploadedAt": "2026-11-02T09:14:00", "fileName": "pantry_visits_oct2026.csv", "sourceId": "pantrysoft-visits",
+     "unitId": "retriever-essentials", "uploadedBy": "J. Rivera", "accepted": 1204, "rejected": 3},
+    {"id": "seed-2", "uploadedAt": "2026-10-03T14:40:00", "fileName": "pantry_visits_sep2026.csv", "sourceId": "pantrysoft-visits",
+     "unitId": "retriever-essentials", "uploadedBy": "J. Rivera", "accepted": 1377, "rejected": 0},
+    {"id": "seed-3", "uploadedAt": "2026-10-01T11:02:00", "fileName": "swipe_donations_sep.xlsx", "sourceId": "save-a-swipe",
+     "unitId": "retriever-essentials", "uploadedBy": "K. Patel", "accepted": 298, "rejected": 12},
+    {"id": "seed-4", "uploadedAt": "2026-09-30T16:55:00", "fileName": "pantry_visits_sep_v1.csv", "sourceId": "pantrysoft-visits",
+     "unitId": "retriever-essentials", "uploadedBy": "J. Rivera", "accepted": 1375, "rejected": 2,
+     "removedAt": "2026-09-30T17:20:00", "removedBy": "J. Rivera"},
+    {"id": "seed-5", "uploadedAt": "2026-09-02T10:21:00", "fileName": "pantry_visits_aug2026.csv", "sourceId": "pantrysoft-visits",
+     "unitId": "retriever-essentials", "uploadedBy": "K. Patel", "accepted": 612, "rejected": 0},
+    {"id": "seed-6", "uploadedAt": "2026-10-20T13:05:00", "fileName": "mosaic_events_oct2026.csv", "sourceId": "mosaic-data",
+     "unitId": "mosaic", "uploadedBy": "D. Okafor", "accepted": 342, "rejected": 5},
+    {"id": "seed-7", "uploadedAt": "2026-09-18T15:30:00", "fileName": "mosaic_events_sep2026.csv", "sourceId": "mosaic-data",
+     "unitId": "mosaic", "uploadedBy": "D. Okafor", "accepted": 287, "rejected": 0},
+    {"id": "seed-8", "uploadedAt": "2026-10-27T10:00:00", "fileName": "pride_center_oct2026.csv", "sourceId": "pride-center-data",
+     "unitId": "pride-center", "uploadedBy": "L. Chen", "accepted": 168, "rejected": 1},
 ]
 
 # How much students overlap between months for units other than Retriever Essentials
@@ -559,6 +582,36 @@ def build_upload_rules_file():
     return rules_file
 
 
+# Name: build_upload_history_file
+# Desc: Builds the sample past uploads for the Upload History page, with the unit list for its dropdown.
+#       Each upload's source name is looked up from the upload rules so the two files always agree.
+# Precondition: Every sourceId and unitId in UPLOAD_HISTORY exists in the upload rules and in UNITS.
+# Postcondition: Returns a dictionary ready to be written as JSON.
+def build_upload_history_file():
+
+    rules = build_upload_rules_file()
+    source_names = {}
+    for source in rules["sources"]:
+        source_names[source["id"]] = source["name"]
+
+    unit_list = []
+    for unit in UNITS:
+        unit_list.append({"id": unit["id"], "name": unit["name"]})
+
+    uploads = []
+    for upload in UPLOAD_HISTORY:
+        upload_entry = dict(upload)
+        upload_entry["sourceName"] = source_names[upload["sourceId"]]
+        upload_entry["status"] = "Active"
+        if "removedAt" in upload:
+            upload_entry["status"] = "Removed"
+        uploads.append(upload_entry)
+
+    history_file = {"meta": {"isSample": True, "note": "Invented sample uploads. Not real data."}, "units": unit_list, "uploads": uploads}
+
+    return history_file
+
+
 # Name: main
 # Desc: Builds all semesters, checks basic consistency, and writes the JSON file.
 # Precondition: The data/ folder exists inside the folder you run this from.
@@ -651,6 +704,11 @@ def main():
     with open(UPLOAD_RULES_OUTPUT_PATH, "w") as rules_file:
         json.dump(build_upload_rules_file(), rules_file, indent=2)
     print("Wrote", UPLOAD_RULES_OUTPUT_PATH)
+
+    # Writes the sample past uploads for the Upload History page
+    with open(UPLOAD_HISTORY_OUTPUT_PATH, "w") as history_file:
+        json.dump(build_upload_history_file(), history_file, indent=2)
+    print("Wrote", UPLOAD_HISTORY_OUTPUT_PATH)
 
 
 if __name__ == "__main__":
