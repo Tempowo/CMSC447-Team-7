@@ -176,9 +176,9 @@ async function loadHistoryData() {
     const history = await loadJson(UPLOADS_URL);
     const rules = await loadJson(RULES_URL);
 
-    state.units = history.units;
+    state.units = getUnitsWithAdminChanges(history.units);
     state.seedUploads = history.uploads;
-    state.sourcesList = rules.sources;
+    state.sourcesList = getSourcesWithAdminChanges(rules.sources);
 
 }
 
@@ -484,6 +484,7 @@ function handleRemoveConfirmClick() {
     elements.removeDialog.close();
 
     if (isSaved) {
+        logCurrentUserAction(state.session, "Removed upload", upload.fileName + " (" + upload.sourceName + ")");
         hideError();
         buildUploads();
         renderTable();

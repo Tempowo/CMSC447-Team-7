@@ -558,6 +558,7 @@ function handleProgramChange() {
 function handleExportCsvClick() {
 
     downloadTextFile(getCsvFileName(), buildCsvText(), CSV_MIME_TYPE);
+    logCurrentUserAction(getSession(), "Exported data", getCsvFileName());
     elements.exportMenu.open = false;
 
 }

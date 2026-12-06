@@ -26,6 +26,7 @@ const IDENTIFIER_WORDS = ["name", "firstname", "lastname", "fname", "lname", "fu
     "emailaddress", "mail", "umbc", "umbcid", "campusid", "ssn"];
 
 const MESSAGE_BAD_FILE = "Use a CSV, XLS, or XLSX file up to 10 MB.";
+const MESSAGE_TYPE_NOT_ACCEPTED_START = "This data source accepts only ";
 const MESSAGE_EXCEL_NOT_READ = "This preview cannot read Excel files yet. Save the file as CSV and upload that.";
 const MESSAGE_EMPTY_FILE = "This file has no rows to check.";
 const MESSAGE_READ_FAILED = "The file could not be read. Try again.";
@@ -215,6 +216,9 @@ async function loadRules() {
 
     // The shared loader downloads and parses the file
     const rules = await loadJson(RULES_URL);
+
+    // Sources added or changed on the Administration page replace the sample ones
+    rules.sources = getSourcesWithAdminChanges(rules.sources);
 
     return rules;
 
@@ -515,6 +519,30 @@ function findRowProblem(row, columns) {
 
 }
 
+// Name: isAcceptedBySource
+// Desc: Checks the file's extension against the file types the Administration page set for the source.
+// Precondition: source is a data source; extension is lower-case text such as "csv".
+// Postcondition: Returns true if the source accepts it (a source with no list accepts every allowed type).
+function isAcceptedBySource(source, extension) {
+
+    let isAccepted = true;
+
+    if (Array.isArray(source.acceptedFileTypes)) {
+        isAccepted = false;
+
+        for (let i = 0; i < source.acceptedFileTypes.length; i++) {
+
+            if (source.acceptedFileTypes[i].toLowerCase() === extension) {
+                isAccepted = true;
+            }
+
+        }
+    }
+
+    return isAccepted;
+
+}
+
 // Name: checkFileBasics
 // Desc: Checks the file's type and size before reading it.
 // Precondition: file is a File object; state.rules is loaded.
@@ -525,8 +553,12 @@ function checkFileBasics(file) {
     const maxBytes = state.rules.maxFileMegabytes * BYTES_PER_MEGABYTE;
     let message = "";
 
+    const source = getSelectedSource();
+
     if (!isInList(ALLOWED_EXTENSIONS, extension) || file.size > maxBytes) {
         message = MESSAGE_BAD_FILE;
+    } else if (source !== null && !isAcceptedBySource(source, extension)) {
+        message = MESSAGE_TYPE_NOT_ACCEPTED_START + source.acceptedFileTypes.join(", ") + " files.";
     } else if (isInList(EXCEL_EXTENSIONS, extension)) {
         message = MESSAGE_EXCEL_NOT_READ;
     }
@@ -1044,9 +1076,11 @@ function buildUploadRecord() {
 // Postcondition: The upload record is saved and the browser moves to Upload History, or an error shows.
 function handleConfirmClick() {
 
-    const isSaved = saveUploadRecord(buildUploadRecord());
+    const record = buildUploadRecord();
+    const isSaved = saveUploadRecord(record);
 
     if (isSaved) {
+        logCurrentUserAction(state.session, "Uploaded file", record.fileName + " (" + record.sourceName + ")");
         window.location.href = HISTORY_PAGE;
     } else {
         showError(MESSAGE_SAVE_FAILED);

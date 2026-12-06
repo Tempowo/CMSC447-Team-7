@@ -387,6 +387,54 @@ function getUploaderName(session) {
 
 }
 
+// ===== Administration changes used by other pages =====
+
+// Name: getSourcesWithAdminChanges
+// Desc: Gives the data sources the Administration page saved in this browser, or the sample ones if it saved none.
+// Precondition: sampleSources is the list from sample-upload-rules.json.
+// Postcondition: Returns the list of data sources to use.
+function getSourcesWithAdminChanges(sampleSources) {
+
+    const adminData = loadAdminData();
+    let sources = sampleSources;
+
+    if (adminData !== null) {
+        sources = adminData.sources;
+    }
+
+    return sources;
+
+}
+
+// Name: getUnitsWithAdminChanges
+// Desc: Gives the units the Administration page saved in this browser, or the sample ones if it saved none.
+// Precondition: sampleUnits is a list of {id, name} from a sample file.
+// Postcondition: Returns the list of units to use.
+function getUnitsWithAdminChanges(sampleUnits) {
+
+    const adminData = loadAdminData();
+    let units = sampleUnits;
+
+    if (adminData !== null) {
+        units = adminData.units;
+    }
+
+    return units;
+
+}
+
+// Name: logCurrentUserAction
+// Desc: Adds an activity log entry for the signed-in user.
+// Precondition: session is the signed-in user's session; action and detail are text.
+// Postcondition: Returns true if the entry was saved, false if the browser would not store it.
+function logCurrentUserAction(session, action, detail) {
+
+    const isSaved = addActivityEntry(getUploaderName(session), action, detail);
+
+    return isSaved;
+
+}
+
 // ===== Dates and times =====
 
 // Name: padTwoDigits

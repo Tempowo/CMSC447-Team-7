@@ -8,6 +8,8 @@
 // ===== Constants =====
 
 const USERS_URL = "data/sample-users.json";
+// Same key the Administration page saves to (this page does not load js/common.js)
+const SAVED_ADMIN_DATA_KEY = "dashboard-admin-data";
 const USERNAME_MAX_LENGTH = 32;
 const PASSWORD_MAX_LENGTH = 128;
 const USERNAME_PATTERN = /^[A-Za-z0-9]+$/;
@@ -147,8 +149,34 @@ function updateSignInButton() {
 
 // ===== Signing in (MOCK) =====
 
+// Name: loadSavedUsers
+// Desc: Reads the users saved by the Administration page in this browser.
+// Precondition: None.
+// Postcondition: Returns the saved list of users, or null if there is none (or it cannot be read).
+function loadSavedUsers() {
+
+    let savedUsers = null;
+
+    try {
+        const savedText = localStorage.getItem(SAVED_ADMIN_DATA_KEY);
+
+        if (savedText !== null) {
+            const savedData = JSON.parse(savedText);
+
+            if (Array.isArray(savedData.users)) {
+                savedUsers = savedData.users;
+            }
+        }
+    } catch (error) {
+        savedUsers = null;
+    }
+
+    return savedUsers;
+
+}
+
 // Name: loadUsers
-// Desc: Loads the sample accounts.
+// Desc: Loads the accounts: the ones saved by the Administration page in this browser, or else the sample accounts.
 // Precondition: USERS_URL points to the generated sample-users.json file.
 // Postcondition: Returns the list of user records. Throws an error if the file cannot be loaded.
 async function loadUsers() {
@@ -160,7 +188,13 @@ async function loadUsers() {
     }
 
     const fileData = await response.json();
-    const users = fileData.users;
+    let users = fileData.users;
+
+    // Accounts changed on the Administration page replace the sample ones
+    const savedUsers = loadSavedUsers();
+    if (savedUsers !== null) {
+        users = savedUsers;
+    }
 
     return users;
 
