@@ -132,64 +132,6 @@ function findUploadById(uploadId) {
 
 }
 
-// Name: padTwoDigits
-// Desc: Writes a number with at least two digits ("7" becomes "07").
-// Precondition: value is a whole number, 0 or more.
-// Postcondition: Returns the text.
-function padTwoDigits(value) {
-
-    let text = String(value);
-
-    if (value < 10) {
-        text = "0" + value;
-    }
-
-    return text;
-
-}
-
-// Name: formatShortDate
-// Desc: Writes a date as MM/DD, such as "09/30".
-// Precondition: isoText is a date and time as text (for example "2026-09-30T17:20:00").
-// Postcondition: Returns the month and day.
-function formatShortDate(isoText) {
-
-    const date = new Date(isoText);
-    const shortDate = padTwoDigits(date.getMonth() + 1) + "/" + padTwoDigits(date.getDate());
-
-    return shortDate;
-
-}
-
-// Name: formatDateTime
-// Desc: Writes a date and time like "11/02/2026 9:14 AM".
-// Precondition: isoText is a date and time as text (for example "2026-11-02T09:14:00").
-// Postcondition: Returns the text.
-function formatDateTime(isoText) {
-
-    const date = new Date(isoText);
-    let hour = date.getHours();
-    let period = "AM";
-
-    // Changes the 24-hour clock to the 12-hour clock
-    if (hour >= 12) {
-        period = "PM";
-    }
-    if (hour > 12) {
-        hour = hour - 12;
-    }
-    if (hour === 0) {
-        hour = 12;
-    }
-
-    const dateText = padTwoDigits(date.getMonth() + 1) + "/" + padTwoDigits(date.getDate()) + "/" + date.getFullYear();
-    const timeText = hour + ":" + padTwoDigits(date.getMinutes()) + " " + period;
-    const dateTimeText = dateText + " " + timeText;
-
-    return dateTimeText;
-
-}
-
 // Name: getStatusText
 // Desc: Gets the text for an upload's Status column: "Active", or "Removed 09/30 by J. Rivera".
 // Precondition: upload is an upload object.

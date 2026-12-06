@@ -15,6 +15,8 @@ const CSV_LINE_BREAK = "\r\n";
 const CSV_FORMULA_STARTS = "=+-@\t\r";
 const UPLOADS_STORAGE_KEY = "dashboard-uploads";
 const REMOVALS_STORAGE_KEY = "dashboard-upload-removals";
+const ADMIN_STORAGE_KEY = "dashboard-admin-data";
+const ACTIVITY_STORAGE_KEY = "dashboard-activity";
 
 // Counts below this limit are hidden to protect privacy (SRS 4.3.10, BR-22). The limit is
 // a team proposal that stakeholders have not confirmed.
@@ -382,5 +384,137 @@ function getUploaderName(session) {
     const uploaderName = session.firstName.charAt(0) + ". " + session.lastName;
 
     return uploaderName;
+
+}
+
+// ===== Dates and times =====
+
+// Name: padTwoDigits
+// Desc: Writes a number with at least two digits ("7" becomes "07").
+// Precondition: value is a whole number, 0 or more.
+// Postcondition: Returns the text.
+function padTwoDigits(value) {
+
+    let text = String(value);
+
+    if (value < 10) {
+        text = "0" + value;
+    }
+
+    return text;
+
+}
+
+// Name: formatShortDate
+// Desc: Writes a date as MM/DD, such as "09/30".
+// Precondition: isoText is a date and time as text (for example "2026-09-30T17:20:00").
+// Postcondition: Returns the month and day.
+function formatShortDate(isoText) {
+
+    const date = new Date(isoText);
+    const shortDate = padTwoDigits(date.getMonth() + 1) + "/" + padTwoDigits(date.getDate());
+
+    return shortDate;
+
+}
+
+// Name: formatDateTime
+// Desc: Writes a date and time like "11/02/2026 9:14 AM".
+// Precondition: isoText is a date and time as text (for example "2026-11-02T09:14:00").
+// Postcondition: Returns the text.
+function formatDateTime(isoText) {
+
+    const date = new Date(isoText);
+    let hour = date.getHours();
+    let period = "AM";
+
+    // Changes the 24-hour clock to the 12-hour clock
+    if (hour >= 12) {
+        period = "PM";
+    }
+    if (hour > 12) {
+        hour = hour - 12;
+    }
+    if (hour === 0) {
+        hour = 12;
+    }
+
+    const dateText = padTwoDigits(date.getMonth() + 1) + "/" + padTwoDigits(date.getDate()) + "/" + date.getFullYear();
+    const timeText = hour + ":" + padTwoDigits(date.getMinutes()) + " " + period;
+    const dateTimeText = dateText + " " + timeText;
+
+    return dateTimeText;
+
+}
+
+// ===== Administration data and activity log (mock storage until there is a server) =====
+
+// Name: loadAdminData
+// Desc: Reads the users, units, and data sources saved by the Administration page in this browser.
+// Precondition: None.
+// Postcondition: Returns {users, units, sources}, or null if the Administration page has never saved anything.
+function loadAdminData() {
+
+    const savedValue = readStoredJson(ADMIN_STORAGE_KEY, null);
+    let adminData = null;
+
+    // Only accepts data that has all three lists
+    if (savedValue !== null && Array.isArray(savedValue.users) && Array.isArray(savedValue.units) && Array.isArray(savedValue.sources)) {
+        adminData = savedValue;
+    }
+
+    return adminData;
+
+}
+
+// Name: saveAdminData
+// Desc: Saves the users, units, and data sources from the Administration page in this browser.
+// Precondition: adminData is {users, units, sources}.
+// Postcondition: Returns true if saved, false if the browser would not store it.
+function saveAdminData(adminData) {
+
+    const isSaved = writeStoredJson(ADMIN_STORAGE_KEY, adminData);
+
+    return isSaved;
+
+}
+
+// Name: loadSavedActivity
+// Desc: Reads the activity log entries saved in this browser.
+// Precondition: None.
+// Postcondition: Returns a list of entries {id, at, actor, action, detail} (empty if none).
+function loadSavedActivity() {
+
+    const savedValue = readStoredJson(ACTIVITY_STORAGE_KEY, []);
+    let entries = [];
+
+    if (Array.isArray(savedValue)) {
+        entries = savedValue;
+    }
+
+    return entries;
+
+}
+
+// Name: addActivityEntry
+// Desc: Adds one entry to the activity log: who did what, and when. A real server will write this itself.
+// Precondition: actor is the short name of the person (such as "J. Rivera"); action and detail are text.
+// Postcondition: Returns true if the entry was saved, false if the browser would not store it.
+function addActivityEntry(actor, action, detail) {
+
+    const entries = loadSavedActivity();
+    const entry = {
+        id: "act-" + Date.now() + "-" + entries.length,
+        at: new Date().toISOString(),
+        actor: actor,
+        action: action,
+        detail: detail
+    };
+
+    entries.push(entry);
+
+    const isSaved = writeStoredJson(ACTIVITY_STORAGE_KEY, entries);
+
+    return isSaved;
 
 }
