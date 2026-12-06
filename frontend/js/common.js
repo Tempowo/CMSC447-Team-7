@@ -13,6 +13,7 @@ const POINT_RADIUS = 5;
 const CSV_MIME_TYPE = "text/csv;charset=utf-8;";
 const CSV_LINE_BREAK = "\r\n";
 const CSV_FORMULA_STARTS = "=+-@\t\r";
+const UPLOADS_STORAGE_KEY = "dashboard-uploads";
 
 // Counts below this limit are hidden to protect privacy (SRS 4.3.10, BR-22). The limit is
 // a team proposal that stakeholders have not confirmed.
@@ -258,5 +259,54 @@ function downloadTextFile(fileName, text, mimeType) {
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(address);
+
+}
+
+// ===== Upload records (mock storage until there is a server) =====
+
+// Name: loadSavedUploads
+// Desc: Reads the upload records saved in this browser by the Upload Data page.
+// Precondition: None.
+// Postcondition: Returns a list of upload records (empty if none are saved or the saved text is unreadable).
+function loadSavedUploads() {
+
+    let uploads = [];
+
+    // Browser storage can be blocked or hold bad text, so any problem just means "no saved uploads"
+    try {
+        const savedText = localStorage.getItem(UPLOADS_STORAGE_KEY);
+        if (savedText !== null) {
+            const parsed = JSON.parse(savedText);
+            if (Array.isArray(parsed)) {
+                uploads = parsed;
+            }
+        }
+    } catch (error) {
+        uploads = [];
+    }
+
+    return uploads;
+
+}
+
+// Name: saveUploadRecord
+// Desc: Adds one upload record to the ones saved in this browser. A real server will replace this.
+// Precondition: record is an object with the upload's details.
+// Postcondition: Returns true if the record was saved, false if the browser would not store it.
+function saveUploadRecord(record) {
+
+    const uploads = loadSavedUploads();
+    let isSaved = false;
+
+    uploads.push(record);
+
+    try {
+        localStorage.setItem(UPLOADS_STORAGE_KEY, JSON.stringify(uploads));
+        isSaved = true;
+    } catch (error) {
+        isSaved = false;
+    }
+
+    return isSaved;
 
 }
