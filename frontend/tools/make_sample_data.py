@@ -3,7 +3,8 @@
 #       Every number is invented (placeholders until stakeholders send real data).
 #       Only aggregated counts are produced - no student-level records.
 # Precondition: Run from the frontend/ folder with Python 3 (no extra packages).
-# Postcondition: Writes data/sample-data.json and data/sample-users.json and prints a short consistency check.
+# Postcondition: Writes data/sample-data.json, data/sample-users.json, and data/sample-upload-rules.json
+#                and prints a short consistency check.
 #                The unit pages (unitPages) and Engagement & Belonging (engagement) data use a
 #                second random generator, so the original Overview numbers never change.
 
@@ -18,6 +19,7 @@ unit_rng = random.Random(UNIT_PAGE_SEED)
 
 OUTPUT_PATH = "data/sample-data.json"
 USERS_OUTPUT_PATH = "data/sample-users.json"
+UPLOAD_RULES_OUTPUT_PATH = "data/sample-upload-rules.json"
 
 ROLE_ADMIN = "Administrator"
 ROLE_STAFF = "Unit Staff"
@@ -78,6 +80,21 @@ UNIT_METRICS = {
 SOURCES = [
     {"id": "source-a", "name": "Source A", "studentShare": (0.65, 0.80), "visitShare": (0.50, 0.70)},
     {"id": "source-b", "name": "Source B", "studentShare": (0.45, 0.60), "visitShare": (0.30, 0.50)},
+]
+
+# Rules the upload page checks a file against (generic placeholders until each unit's real files are known).
+# Dates use MM/DD/YYYY. Every file needs the key and level columns; the date column may be left out of
+# the file, in which case the user types one survey date for the whole file.
+UPLOAD_MAX_MEGABYTES = 10
+UPLOAD_EARLIEST_DATE = "08/01/2025"
+UPLOAD_KEY_COLUMN = "student_key"
+UPLOAD_LEVEL_COLUMN = "student_level"
+UPLOAD_LEVELS = ["Undergraduate", "Graduate"]
+
+# Extra data sources for Retriever Essentials (the other units get one generic source each)
+ESSENTIALS_UPLOAD_SOURCES = [
+    {"id": "pantrysoft-visits", "name": "PantrySoft visits", "dateColumn": "visit_date"},
+    {"id": "save-a-swipe", "name": "Save-a-Swipe", "dateColumn": "swipe_date"},
 ]
 
 # How much students overlap between months for units other than Retriever Essentials
@@ -504,6 +521,44 @@ def build_users_file():
     return users_file
 
 
+# Name: build_upload_rules_file
+# Desc: Builds the rules for the Upload Data page: the limits, and each unit's approved data sources
+#       with the columns a file must have.
+# Precondition: UNITS and the UPLOAD_* constants are set.
+# Postcondition: Returns a dictionary ready to be written as JSON.
+def build_upload_rules_file():
+
+    sources = []
+
+    for unit in UNITS:
+
+        # Retriever Essentials has its own named sources; every other unit gets one generic source
+        unit_sources = [{"id": unit["id"] + "-data", "name": unit["name"] + " data", "dateColumn": "visit_date"}]
+        if unit["id"] == ESSENTIALS_ID:
+            unit_sources = ESSENTIALS_UPLOAD_SOURCES
+
+        for source in unit_sources:
+            sources.append({
+                "id": source["id"],
+                "name": source["name"],
+                "unitId": unit["id"],
+                "dateColumn": source["dateColumn"],
+                "requiredColumns": [UPLOAD_KEY_COLUMN, UPLOAD_LEVEL_COLUMN]
+            })
+
+    rules_file = {
+        "meta": {"isSample": True, "note": "Placeholder upload rules. Not the units' real file formats."},
+        "maxFileMegabytes": UPLOAD_MAX_MEGABYTES,
+        "earliestDate": UPLOAD_EARLIEST_DATE,
+        "keyColumn": UPLOAD_KEY_COLUMN,
+        "levelColumn": UPLOAD_LEVEL_COLUMN,
+        "allowedLevels": UPLOAD_LEVELS,
+        "sources": sources
+    }
+
+    return rules_file
+
+
 # Name: main
 # Desc: Builds all semesters, checks basic consistency, and writes the JSON file.
 # Precondition: The data/ folder exists inside the folder you run this from.
@@ -591,6 +646,11 @@ def main():
     with open(USERS_OUTPUT_PATH, "w") as users_file:
         json.dump(build_users_file(), users_file, indent=2)
     print("Wrote", USERS_OUTPUT_PATH)
+
+    # Writes the rules the Upload Data page checks files against
+    with open(UPLOAD_RULES_OUTPUT_PATH, "w") as rules_file:
+        json.dump(build_upload_rules_file(), rules_file, indent=2)
+    print("Wrote", UPLOAD_RULES_OUTPUT_PATH)
 
 
 if __name__ == "__main__":

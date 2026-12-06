@@ -1,0 +1,96 @@
+{
+  "meta": {
+    "isSample": true,
+    "note": "Placeholder upload rules. Not the units' real file formats."
+  },
+  "maxFileMegabytes": 10,
+  "earliestDate": "08/01/2025",
+  "keyColumn": "student_key",
+  "levelColumn": "student_level",
+  "allowedLevels": [
+    "Undergraduate",
+    "Graduate"
+  ],
+  "sources": [
+    {
+      "id": "pantrysoft-visits",
+      "name": "PantrySoft visits",
+      "unitId": "retriever-essentials",
+      "dateColumn": "visit_date",
+      "requiredColumns": [
+        "student_key",
+        "student_level"
+      ]
+    },
+    {
+      "id": "save-a-swipe",
+      "name": "Save-a-Swipe",
+      "unitId": "retriever-essentials",
+      "dateColumn": "swipe_date",
+      "requiredColumns": [
+        "student_key",
+        "student_level"
+      ]
+    },
+    {
+      "id": "retriever-care-data",
+      "name": "Retriever Care Center data",
+      "unitId": "retriever-care",
+      "dateColumn": "visit_date",
+      "requiredColumns": [
+        "student_key",
+        "student_level"
+      ]
+    },
+    {
+      "id": "student-engagement-data",
+      "name": "Student Engagement data",
+      "unitId": "student-engagement",
+      "dateColumn": "visit_date",
+      "requiredColumns": [
+        "student_key",
+        "student_level"
+      ]
+    },
+    {
+      "id": "mosaic-data",
+      "name": "Mosaic data",
+      "unitId": "mosaic",
+      "dateColumn": "visit_date",
+      "requiredColumns": [
+        "student_key",
+        "student_level"
+      ]
+    },
+    {
+      "id": "graduate-student-life-data",
+      "name": "Graduate Student Life data",
+      "unitId": "graduate-student-life",
+      "dateColumn": "visit_date",
+      "requiredColumns": [
+        "student_key",
+        "student_level"
+      ]
+    },
+    {
+      "id": "pride-center-data",
+      "name": "Pride Center data",
+      "unitId": "pride-center",
+      "dateColumn": "visit_date",
+      "requiredColumns": [
+        "student_key",
+        "student_level"
+      ]
+    },
+    {
+      "id": "veteran-student-life-data",
+      "name": "Veteran Student Life data",
+      "unitId": "veteran-student-life",
+      "dateColumn": "visit_date",
+      "requiredColumns": [
+        "student_key",
+        "student_level"
+      ]
+    }
+  ]
+}
