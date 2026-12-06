@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="umbc">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Upload Data - Dean of Students Impact Dashboard</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+    <a class="skip-link" href="#main">Skip to main content</a>
+
+    <div class="app">
+
+        <!-- Sidebar: built by js/shell.js for the signed-in user's role -->
+        <nav class="sidebar" id="sidebar" aria-label="Main navigation"></nav>
+
+        <main id="main" class="main">
+
+            <header class="page-header">
+                <h1 id="page-title">Upload Data</h1>
+            </header>
+
+            <p class="banner">Sample data only. These numbers are invented and are not real student data.</p>
+            <p id="error-message" class="error" role="alert" hidden></p>
+
+            <div class="upload-grid">
+
+                <!-- Step 1: choose the source and the file -->
+                <section class="card" aria-labelledby="step-one-title">
+                    <h2 id="step-one-title">1. Choose a file</h2>
+
+                    <div class="field">
+                        <label for="unit-box">Unit</label>
+                        <div class="readonly-box" id="unit-box">-</div>
+                    </div>
+
+                    <div class="field">
+                        <label for="source-select">Data source</label>
+                        <select id="source-select"></select>
+                    </div>
+
+                    <div class="field">
+                        <label for="survey-date">Survey date (only if the file has no date column)</label>
+                        <input type="text" id="survey-date" placeholder="MM/DD/YYYY" autocomplete="off">
+                        <p id="date-error" class="field-error" role="alert" hidden></p>
+                    </div>
+
+                    <div class="field">
+                        <span class="field-label" id="file-label">File</span>
+                        <div class="drop-zone" id="drop-zone" aria-labelledby="file-label">
+                            <p id="drop-text">Drop a CSV, XLS, or XLSX file here, or <button type="button" class="link-button" id="browse-button">browse</button>. Up to 10 MB.</p>
+                            <p id="drop-file" hidden></p>
+                            <input type="file" id="file-input" accept=".csv,.xls,.xlsx" hidden>
+                        </div>
+                        <p class="field-note">Files must use student keys. Files with names, UMBC IDs, or email addresses are rejected.</p>
+                    </div>
+
+                    <div class="button-row">
+                        <button type="button" class="button-primary" id="validate-button" disabled>Validate file</button>
+                        <button type="button" class="button-secondary" id="clear-button">Clear</button>
+                    </div>
+                </section>
+
+                <!-- Step 2: the validation report -->
+                <section class="card" aria-labelledby="step-two-title">
+                    <h2 id="step-two-title">2. Review the validation report</h2>
+
+                    <p class="empty" id="report-empty">Choose a file and select Validate file to see the report.</p>
+                    <p class="report-error" id="report-whole-error" role="alert" hidden></p>
+
+                    <div id="report-results" hidden>
+
+                        <div class="count-boxes">
+                            <div class="count-box good">
+                                <p>Rows accepted</p>
+                                <p class="count-number" id="accepted-count">0</p>
+                            </div>
+                            <div class="count-box bad">
+                                <p>Rows rejected</p>
+                                <p class="count-number" id="rejected-count">0</p>
+                            </div>
+                        </div>
+
+                        <div class="table-wrap" id="error-table-wrap">
+                            <table>
+                                <caption class="visually-hidden">Rejected rows</caption>
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Row</th>
+                                        <th scope="col">Column</th>
+                                        <th scope="col">Reason</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="error-table-body"></tbody>
+                            </table>
+                        </div>
+                        <p class="note" id="error-limit-note" hidden></p>
+
+                        <p class="note">Rejected rows are skipped. Nothing is saved until you confirm.</p>
+
+                        <div class="button-row">
+                            <button type="button" class="button-primary" id="confirm-button">Confirm upload</button>
+                            <button type="button" class="button-secondary" id="cancel-button">Cancel</button>
+                        </div>
+
+                    </div>
+                </section>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <script src="js/shell.js"></script>
+    <script src="js/common.js"></script>
+    <script src="js/upload.js"></script>
+</body>
+</html>

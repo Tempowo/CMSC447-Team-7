@@ -391,7 +391,8 @@ select {
     margin-bottom: 14px;
 }
 
-.field label {
+.field label,
+.field .field-label {
     display: block;
     margin-bottom: 4px;
     font-weight: 600;
@@ -585,9 +586,141 @@ tbody th a {
 
     .kpi-row,
     .kpi-row.four,
-    .grid {
+    .grid,
+    .upload-grid {
         grid-template-columns: 1fr;
     }
+}
+
+/* ---------- Upload page ---------- */
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+
+.upload-grid {
+    display: grid;
+    grid-template-columns: 430px 1fr;
+    gap: 16px;
+    padding: 16px 24px 24px;
+    align-items: start;
+}
+
+.field select {
+    width: 100%;
+    font: inherit;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--surface);
+    color: var(--text);
+}
+
+.field-note {
+    margin: 4px 0 0;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+}
+
+.readonly-box {
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--bg);
+    color: var(--text-muted);
+}
+
+.drop-zone {
+    padding: 22px 12px;
+    border: 2px dashed var(--border);
+    border-radius: 6px;
+    text-align: center;
+}
+
+.drop-zone.dragging {
+    border-color: var(--accent);
+    background: var(--bg);
+}
+
+.drop-zone p {
+    margin: 0;
+}
+
+.link-button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--accent-text);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.button-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.button-row .button-primary {
+    width: auto;
+}
+
+.button-secondary {
+    padding: 11px 14px;
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.count-boxes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.count-box {
+    padding: 10px 12px;
+    border: 2px solid var(--border);
+    border-radius: 6px;
+}
+
+.count-box.good {
+    border-color: var(--positive);
+    color: var(--positive);
+}
+
+.count-box.bad {
+    border-color: var(--negative);
+    color: var(--negative);
+}
+
+.count-box p {
+    margin: 0;
+}
+
+.count-box .count-number {
+    font-size: 1.7rem;
+    font-weight: 700;
+}
+
+.report-error {
+    margin: 0;
+    padding: 12px;
+    border: 2px solid var(--negative);
+    border-radius: 4px;
+    color: var(--negative);
 }
 
 /* ---------- Printing (Export > Download page, then "Save as PDF") ---------- */

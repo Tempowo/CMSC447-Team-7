@@ -37,7 +37,7 @@ const ADMIN_NAV = [
 
 const STAFF_NAV = [
     { id: "unit", label: "", href: "unit.html", isBuilt: true, labelIsUnitName: true },
-    { id: "upload", label: "Upload Data", href: "upload.html", isBuilt: false, labelIsUnitName: false },
+    { id: "upload", label: "Upload Data", href: "upload.html", isBuilt: true, labelIsUnitName: false },
     { id: "history", label: "Upload History", href: "history.html", isBuilt: false, labelIsUnitName: false }
 ];
 

@@ -18,10 +18,12 @@ Plain HTML, CSS, and JavaScript. Charts use Chart.js (loaded from a CDN). All nu
 | `js/login.js` | Login page: field checks and the mock sign-in |
 | `js/common.js` | Helpers shared by the data pages: number formatting, small-count hiding, dropdown and table helpers, theme colors, chart drawing |
 | `engagement.html`, `js/engagement.js` | Engagement & Belonging page (S4, Administrators only): one card per program, the "2 or more programs" card, and a monthly line chart with a Program filter |
+| `upload.html`, `js/upload.js` | Upload Data page (S5, Unit Staff only): choose a source and CSV file, validation report, Confirm upload |
 | `unit.html`, `js/unit.js` | Unit page (S3): key numbers, visits by month, students by population, CSV export |
 | `js/app.js` | Overview page: loads the data, draws the table and charts, handles the dropdowns |
 | `data/sample-data.json` | Fake aggregated numbers (no student-level records) |
 | `data/sample-users.json` | Fake accounts for the mock sign-in |
+| `data/sample-upload-rules.json` | Placeholder upload rules: size limit, earliest date, required columns, and each unit's approved data sources |
 | `tools/make_sample_data.py` | Regenerates the sample data: `python tools/make_sample_data.py` |
 
 ## What is on the Overview page
@@ -37,11 +39,18 @@ Open it from the sidebar (Unit pages for Administrators, or your unit's name for
 ## Engagement & Belonging page (S4)
 Administrators only. Pick a semester, a From and To month, and a program. The Program filter changes only the chart; all four cards stay visible. Student counts come from the data for the exact month range and are never added up (BR-21). Counts below 10 show as "<10" on the cards and in the CSV, and months below 10 are left out of the chart (BR-22). The "2 or more programs" number is invented sample data (the SRS has no requirement for it yet).
 
+## Upload Data page (S5)
+Unit Staff only. Pick one of your unit's data sources, add the file, and select Validate file. The right card shows how many rows were accepted and rejected, and why each rejected row was rejected (row number, column, reason). Nothing is saved until Confirm upload.
+- Files must have `student_key` and `student_level` columns, and a date column (the source's date column, with dates as MM/DD/YYYY). If the file has no date column, type one survey date instead. These column names are placeholders in `data/sample-upload-rules.json`.
+- A file with a column of names, UMBC IDs, or emails (found by the column heading, or an email-shaped value in any cell) is rejected as a whole.
+- Only CSV files can be read in this version. XLS and XLSX files are accepted by the rules but show a message asking for a CSV (reading Excel needs a library).
+- There is no server, so Confirm upload stores only a record of the upload (date, file, source, uploader, counts) in this browser (`localStorage`, key `dashboard-uploads`). The file's rows are not stored. A real server must repeat every check.
+
 ## Sign-in (mock)
 There is no backend yet, so sign-in is a stand-in. `login.js` accepts any non-empty password for a known, active username in `data/sample-users.json`. The signed-in user is kept in the browser tab's `sessionStorage` so the screens can be built and shown. Real sign-in, sessions, and role checks must be done by the server (SRS 7.1.1, 7.1.2); hiding a page in the sidebar is not security.
 - Administrators see: Overview, Unit pages, Engagement & Belonging, Upload History, Administration.
 - Unit Staff see: their unit's page, Upload Data, Upload History.
-- Pages that are not built yet (Upload Data, Upload History, Administration) are greyed out in the sidebar (`isBuilt: false` in `js/shell.js`). Set it to `true` when a page ships.
+- Pages that are not built yet (Upload History, Administration) are greyed out in the sidebar (`isBuilt: false` in `js/shell.js`). Set it to `true` when a page ships.
 - Opening a page your role cannot open shows "Access denied". After 30 minutes without a click or key press, the next action returns to the login page.
 
 ## Themes
