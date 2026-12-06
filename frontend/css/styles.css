@@ -777,3 +777,78 @@ dialog p {
     }
 
 }
+
+/* ---------- Administration page (S7) ---------- */
+
+.tabs {
+    display: flex;
+    gap: 4px;
+    padding: 12px 24px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.tab {
+    padding: 8px 16px;
+    background: none;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+}
+
+.tab[aria-selected="true"] {
+    font-weight: 700;
+    border-bottom-color: var(--header-line);
+}
+
+.admin-grid {
+    display: grid;
+    grid-template-columns: 1fr 360px;
+    gap: 16px;
+    padding: 16px 24px 24px;
+    align-items: start;
+}
+
+.admin-grid.admin-grid-single {
+    grid-template-columns: 1fr;
+}
+
+.admin-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.admin-toolbar .search-field {
+    flex: 1 1 200px;
+    margin: 0;
+}
+
+.tag-inactive {
+    color: var(--text-muted);
+    font-style: italic;
+}
+
+.field label.checkbox-label,
+.checkbox-label {
+    display: inline-flex;
+    font-weight: 400;
+    align-items: center;
+    gap: 6px;
+    margin-right: 14px;
+}
+
+.type-fieldset {
+    border: 0;
+    padding: 0;
+    margin: 0 0 12px;
+}
+
+@media (max-width: 900px) {
+    .admin-grid {
+        grid-template-columns: 1fr;
+    }
+}

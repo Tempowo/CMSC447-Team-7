@@ -32,7 +32,7 @@ const ADMIN_NAV = [
     { id: "unit", label: "Unit pages", href: "unit.html", isBuilt: true, labelIsUnitName: false },
     { id: "engagement", label: "Engagement & Belonging", href: "engagement.html", isBuilt: true, labelIsUnitName: false },
     { id: "history", label: "Upload History", href: "history.html", isBuilt: true, labelIsUnitName: false },
-    { id: "admin", label: "Administration", href: "admin.html", isBuilt: false, labelIsUnitName: false }
+    { id: "admin", label: "Administration", href: "admin.html", isBuilt: true, labelIsUnitName: false }
 ];
 
 const STAFF_NAV = [

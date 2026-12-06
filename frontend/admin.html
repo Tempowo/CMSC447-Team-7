@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="umbc">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Administration - Dean of Students Impact Dashboard</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+    <a class="skip-link" href="#main">Skip to main content</a>
+
+    <div class="app">
+
+        <!-- Sidebar: built by js/shell.js for the signed-in user's role -->
+        <nav class="sidebar" id="sidebar" aria-label="Main navigation"></nav>
+
+        <main id="main" class="main">
+
+            <header class="page-header">
+                <h1 id="page-title">Administration</h1>
+            </header>
+
+            <p class="banner">Sample data only. Changes made here are saved in this browser only, not on a server.</p>
+            <p id="error-message" class="error" role="alert" hidden></p>
+
+            <!-- Tabs: one list at a time; the Activity log tab hides the form -->
+            <div class="tabs" role="tablist" aria-label="Administration sections">
+                <button type="button" class="tab" role="tab" id="tab-users" data-tab="users" aria-selected="true">Users</button>
+                <button type="button" class="tab" role="tab" id="tab-units" data-tab="units" aria-selected="false">Units</button>
+                <button type="button" class="tab" role="tab" id="tab-sources" data-tab="sources" aria-selected="false">Data sources</button>
+                <button type="button" class="tab" role="tab" id="tab-activity" data-tab="activity" aria-selected="false">Activity log</button>
+            </div>
+
+            <div class="admin-grid" id="admin-grid">
+
+                <!-- Left card: the list for the selected tab -->
+                <section class="card" aria-labelledby="list-title">
+                    <h2 id="list-title">Users</h2>
+
+                    <div class="admin-toolbar">
+                        <div class="field search-field" id="search-group">
+                            <label for="user-search">Search users</label>
+                            <input type="search" id="user-search" maxlength="64" autocomplete="off">
+                        </div>
+                        <button type="button" class="button-secondary" id="add-button">+ Add user</button>
+                        <button type="button" class="button-secondary" id="export-button">Export access summary</button>
+                    </div>
+
+                    <p class="empty" id="list-empty" hidden>Nothing to show.</p>
+
+                    <div class="table-wrap" id="list-box">
+                        <table>
+                            <caption class="visually-hidden" id="list-caption">Users</caption>
+                            <thead>
+                                <tr id="list-head-row"></tr>
+                            </thead>
+                            <tbody id="list-body"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Right card: the form for adding or editing one record -->
+                <section class="card" id="form-card" aria-labelledby="form-title">
+                    <h2 id="form-title">Add user</h2>
+
+                    <p class="note" id="form-placeholder">Choose Edit on a row, or use the Add button, to change something.</p>
+
+                    <!-- Users -->
+                    <form id="user-form" novalidate hidden>
+                        <div class="field">
+                            <label for="user-username">UMBC username</label>
+                            <input type="text" id="user-username" data-field="username" maxlength="32" autocomplete="off">
+                            <p class="field-error" id="user-username-error" hidden></p>
+                        </div>
+                        <div class="field">
+                            <label for="user-first-name">First name</label>
+                            <input type="text" id="user-first-name" data-field="firstName" maxlength="64" autocomplete="off">
+                            <p class="field-error" id="user-first-name-error" hidden></p>
+                        </div>
+                        <div class="field">
+                            <label for="user-last-name">Last name</label>
+                            <input type="text" id="user-last-name" data-field="lastName" maxlength="64" autocomplete="off">
+                            <p class="field-error" id="user-last-name-error" hidden></p>
+                        </div>
+                        <div class="field">
+                            <label for="user-role">Role</label>
+                            <select id="user-role" data-field="role"></select>
+                            <p class="field-error" id="user-role-error" hidden></p>
+                        </div>
+                        <div class="field">
+                            <label for="user-unit">Unit</label>
+                            <select id="user-unit" data-field="unit"></select>
+                            <p class="field-error" id="user-unit-error" hidden></p>
+                        </div>
+                        <div class="field">
+                            <label class="checkbox-label"><input type="checkbox" id="user-active" data-field="active" checked> Active</label>
+                            <p class="field-error" id="user-active-error" hidden></p>
+                        </div>
+                        <p class="form-error" id="user-form-error" role="alert" hidden></p>
+                        <div class="button-row">
+                            <button type="submit" class="button-primary" id="user-save" disabled>Save user</button>
+                            <button type="button" class="button-secondary" data-cancel="true">Cancel</button>
+                        </div>
+                    </form>
+
+                    <!-- Units -->
+                    <form id="unit-form" novalidate hidden>
+                        <div class="field">
+                            <label for="unit-name">Unit name</label>
+                            <input type="text" id="unit-name" data-field="name" maxlength="64" autocomplete="off">
+                            <p class="field-error" id="unit-name-error" hidden></p>
+                        </div>
+                        <p class="form-error" id="unit-form-error" role="alert" hidden></p>
+                        <div class="button-row">
+                            <button type="submit" class="button-primary" id="unit-save" disabled>Save unit</button>
+                            <button type="button" class="button-secondary" data-cancel="true">Cancel</button>
+                        </div>
+                    </form>
+
+                    <!-- Data sources -->
+                    <form id="source-form" novalidate hidden>
+                        <div class="field">
+                            <label for="source-name">Source name</label>
+                            <input type="text" id="source-name" data-field="name" maxlength="64" autocomplete="off">
+                            <p class="field-error" id="source-name-error" hidden></p>
+                        </div>
+                        <div class="field">
+                            <label for="source-unit">Unit</label>
+                            <select id="source-unit" data-field="unit"></select>
+                            <p class="field-error" id="source-unit-error" hidden></p>
+                        </div>
+                        <fieldset class="field type-fieldset" id="source-types" data-field="types">
+                            <legend class="field-label">Accepted file types</legend>
+                            <label class="checkbox-label"><input type="checkbox" name="file-type" value="CSV"> CSV</label>
+                            <label class="checkbox-label"><input type="checkbox" name="file-type" value="XLS"> XLS</label>
+                            <label class="checkbox-label"><input type="checkbox" name="file-type" value="XLSX"> XLSX</label>
+                            <p class="field-error" id="source-types-error" hidden></p>
+                        </fieldset>
+                        <p class="form-error" id="source-form-error" role="alert" hidden></p>
+                        <div class="button-row">
+                            <button type="submit" class="button-primary" id="source-save" disabled>Save source</button>
+                            <button type="button" class="button-secondary" data-cancel="true">Cancel</button>
+                        </div>
+                    </form>
+
+                </section>
+
+            </div>
+
+            <!-- Confirmation shown before a user is deactivated -->
+            <dialog id="deactivate-dialog" aria-labelledby="deactivate-title">
+                <h2 id="deactivate-title">Deactivate this user?</h2>
+                <p id="deactivate-text"></p>
+                <div class="button-row">
+                    <button type="button" class="button-primary" id="deactivate-confirm">Deactivate</button>
+                    <button type="button" class="button-secondary" id="deactivate-cancel">Cancel</button>
+                </div>
+            </dialog>
+
+        </main>
+
+    </div>
+
+    <script src="js/shell.js"></script>
+    <script src="js/common.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>
