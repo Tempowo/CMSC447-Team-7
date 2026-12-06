@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="umbc">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Upload History - Dean of Students Impact Dashboard</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+    <a class="skip-link" href="#main">Skip to main content</a>
+
+    <div class="app">
+
+        <!-- Sidebar: built by js/shell.js for the signed-in user's role -->
+        <nav class="sidebar" id="sidebar" aria-label="Main navigation"></nav>
+
+        <main id="main" class="main">
+
+            <header class="page-header">
+                <h1 id="page-title">Upload History</h1>
+                <div class="filters">
+
+                    <!-- Administrators choose the unit; Unit Staff always see their own unit -->
+                    <div class="filter-group" id="unit-group" hidden>
+                        <label for="unit-select">Unit</label>
+                        <select id="unit-select"></select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="source-select">Source</label>
+                        <select id="source-select"></select>
+                    </div>
+
+                </div>
+            </header>
+
+            <p class="banner">Sample data only. These numbers are invented and are not real student data.</p>
+            <p id="error-message" class="error" role="alert" hidden></p>
+
+            <div class="grid">
+
+                <section class="card card-wide" aria-labelledby="panel-title">
+                    <h2 id="panel-title">Uploads</h2>
+
+                    <p class="empty" id="history-empty" hidden>No uploads for this selection.</p>
+
+                    <div class="table-wrap" id="history-box">
+                        <table>
+                            <caption class="visually-hidden">Upload history, newest first</caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col">Uploaded</th>
+                                    <th scope="col">File</th>
+                                    <th scope="col">Data source</th>
+                                    <th scope="col">Uploaded by</th>
+                                    <th scope="col" class="num">Accepted</th>
+                                    <th scope="col" class="num">Rejected</th>
+                                    <th scope="col">Status</th>
+                                    <th scope="col" id="action-header">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history-table-body"></tbody>
+                        </table>
+                    </div>
+
+                    <p class="note">Removing an upload takes its rows off the dashboard. The record of who removed it and when is kept.</p>
+                </section>
+
+            </div>
+
+            <!-- Confirmation shown before an upload is removed -->
+            <dialog id="remove-dialog" aria-labelledby="remove-title">
+                <h2 id="remove-title">Remove this upload?</h2>
+                <p id="remove-text"></p>
+                <div class="button-row">
+                    <button type="button" class="button-primary" id="remove-confirm">Remove</button>
+                    <button type="button" class="button-secondary" id="remove-cancel">Cancel</button>
+                </div>
+            </dialog>
+
+        </main>
+
+    </div>
+
+    <script src="js/shell.js"></script>
+    <script src="js/common.js"></script>
+    <script src="js/history.js"></script>
+</body>
+</html>

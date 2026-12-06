@@ -163,18 +163,6 @@ function formatFileSize(bytes) {
 
 }
 
-// Name: getUploaderName
-// Desc: Builds the short name shown in upload history, such as "J. Rivera".
-// Precondition: session has firstName and lastName.
-// Postcondition: Returns the first initial, a dot, and the last name.
-function getUploaderName(session) {
-
-    const uploaderName = session.firstName.charAt(0) + ". " + session.lastName;
-
-    return uploaderName;
-
-}
-
 // Name: getUnitSources
 // Desc: Gets the data sources approved for the signed-in user's unit.
 // Precondition: state.rules is loaded and state.session is set.

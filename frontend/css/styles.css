@@ -723,6 +723,40 @@ tbody th a {
     color: var(--negative);
 }
 
+/* ---------- Upload History page ---------- */
+
+.nowrap {
+    white-space: nowrap;
+}
+
+.status-active {
+    color: var(--positive);
+    font-weight: 600;
+}
+
+.status-removed {
+    color: var(--negative);
+    font-weight: 600;
+}
+
+dialog {
+    max-width: 420px;
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--text);
+}
+
+dialog h2 {
+    margin: 0 0 10px;
+    font-size: 1.1rem;
+}
+
+dialog p {
+    margin: 0;
+}
+
 /* ---------- Printing (Export > Download page, then "Save as PDF") ---------- */
 
 @media print {
