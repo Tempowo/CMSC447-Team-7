@@ -3,8 +3,8 @@
 #       Every number is invented (placeholders until stakeholders send real data).
 #       Only aggregated counts are produced - no student-level records.
 # Precondition: Run from the frontend/ folder with Python 3 (no extra packages).
-# Postcondition: Writes data/sample-data.json, data/sample-users.json, data/sample-upload-rules.json, and
-#                data/sample-upload-history.json and prints a short consistency check.
+# Postcondition: Writes data/sample-data.json, data/sample-users.json, data/sample-upload-rules.json,
+#                data/sample-upload-history.json, and data/sample-admin.json and prints a short consistency check.
 #                The unit pages (unitPages) and Engagement & Belonging (engagement) data use a
 #                second random generator, so the original Overview numbers never change.
 
@@ -21,6 +21,7 @@ OUTPUT_PATH = "data/sample-data.json"
 USERS_OUTPUT_PATH = "data/sample-users.json"
 UPLOAD_RULES_OUTPUT_PATH = "data/sample-upload-rules.json"
 UPLOAD_HISTORY_OUTPUT_PATH = "data/sample-upload-history.json"
+ADMIN_OUTPUT_PATH = "data/sample-admin.json"
 
 ROLE_ADMIN = "Administrator"
 ROLE_STAFF = "Unit Staff"
@@ -91,6 +92,7 @@ UPLOAD_EARLIEST_DATE = "08/01/2025"
 UPLOAD_KEY_COLUMN = "student_key"
 UPLOAD_LEVEL_COLUMN = "student_level"
 UPLOAD_LEVELS = ["Undergraduate", "Graduate"]
+UPLOAD_FILE_TYPES = ["CSV", "XLS", "XLSX"]
 
 # Extra data sources for Retriever Essentials (the other units get one generic source each)
 ESSENTIALS_UPLOAD_SOURCES = [
@@ -118,6 +120,17 @@ UPLOAD_HISTORY = [
      "unitId": "mosaic", "uploadedBy": "D. Okafor", "accepted": 287, "rejected": 0},
     {"id": "seed-8", "uploadedAt": "2026-10-27T10:00:00", "fileName": "pride_center_oct2026.csv", "sourceId": "pride-center-data",
      "unitId": "pride-center", "uploadedBy": "L. Chen", "accepted": 168, "rejected": 1},
+]
+
+# Past administrator and staff actions shown in the Activity log tab (invented). Times are local.
+ACTIVITY_LOG = [
+    {"id": "act-1", "at": "2026-09-01T09:00:00", "actor": "A. Morgan", "action": "Added user", "detail": "dokafor (Unit Staff, Mosaic)"},
+    {"id": "act-2", "at": "2026-09-01T09:12:00", "actor": "A. Morgan", "action": "Added data source", "detail": "Save-a-Swipe (Retriever Essentials)"},
+    {"id": "act-3", "at": "2026-09-30T17:20:00", "actor": "J. Rivera", "action": "Removed upload", "detail": "pantry_visits_sep_v1.csv (PantrySoft visits)"},
+    {"id": "act-4", "at": "2026-10-01T11:03:00", "actor": "K. Patel", "action": "Uploaded file", "detail": "swipe_donations_sep.xlsx (Save-a-Swipe)"},
+    {"id": "act-5", "at": "2026-10-03T14:41:00", "actor": "J. Rivera", "action": "Uploaded file", "detail": "pantry_visits_sep2026.csv (PantrySoft visits)"},
+    {"id": "act-6", "at": "2026-10-15T10:05:00", "actor": "A. Morgan", "action": "Deactivated user", "detail": "lchen (Unit Staff, Pride Center)"},
+    {"id": "act-7", "at": "2026-11-02T09:15:00", "actor": "J. Rivera", "action": "Uploaded file", "detail": "pantry_visits_oct2026.csv (PantrySoft visits)"},
 ]
 
 # How much students overlap between months for units other than Retriever Essentials
@@ -566,6 +579,7 @@ def build_upload_rules_file():
                 "name": source["name"],
                 "unitId": unit["id"],
                 "dateColumn": source["dateColumn"],
+                "acceptedFileTypes": UPLOAD_FILE_TYPES,
                 "requiredColumns": [UPLOAD_KEY_COLUMN, UPLOAD_LEVEL_COLUMN]
             })
 
@@ -610,6 +624,22 @@ def build_upload_history_file():
     history_file = {"meta": {"isSample": True, "note": "Invented sample uploads. Not real data."}, "units": unit_list, "uploads": uploads}
 
     return history_file
+
+
+# Name: build_admin_file
+# Desc: Builds the data the Administration page starts from: the unit list and the past activity log.
+#       (Users come from sample-users.json and data sources from sample-upload-rules.json.)
+# Precondition: UNITS and ACTIVITY_LOG are set.
+# Postcondition: Returns a dictionary ready to be written as JSON.
+def build_admin_file():
+
+    unit_list = []
+    for unit in UNITS:
+        unit_list.append({"id": unit["id"], "name": unit["name"]})
+
+    admin_file = {"meta": {"isSample": True, "note": "Invented sample activity. Not real data."}, "units": unit_list, "activity": ACTIVITY_LOG}
+
+    return admin_file
 
 
 # Name: main
@@ -709,6 +739,11 @@ def main():
     with open(UPLOAD_HISTORY_OUTPUT_PATH, "w") as history_file:
         json.dump(build_upload_history_file(), history_file, indent=2)
     print("Wrote", UPLOAD_HISTORY_OUTPUT_PATH)
+
+    # Writes the starting data for the Administration page
+    with open(ADMIN_OUTPUT_PATH, "w") as admin_file:
+        json.dump(build_admin_file(), admin_file, indent=2)
+    print("Wrote", ADMIN_OUTPUT_PATH)
 
 
 if __name__ == "__main__":

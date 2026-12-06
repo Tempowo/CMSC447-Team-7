@@ -17,6 +17,11 @@
       "name": "PantrySoft visits",
       "unitId": "retriever-essentials",
       "dateColumn": "visit_date",
+      "acceptedFileTypes": [
+        "CSV",
+        "XLS",
+        "XLSX"
+      ],
       "requiredColumns": [
         "student_key",
         "student_level"
@@ -27,6 +32,11 @@
       "name": "Save-a-Swipe",
       "unitId": "retriever-essentials",
       "dateColumn": "swipe_date",
+      "acceptedFileTypes": [
+        "CSV",
+        "XLS",
+        "XLSX"
+      ],
       "requiredColumns": [
         "student_key",
         "student_level"
@@ -37,6 +47,11 @@
       "name": "Retriever Care Center data",
       "unitId": "retriever-care",
       "dateColumn": "visit_date",
+      "acceptedFileTypes": [
+        "CSV",
+        "XLS",
+        "XLSX"
+      ],
       "requiredColumns": [
         "student_key",
         "student_level"
@@ -47,6 +62,11 @@
       "name": "Student Engagement data",
       "unitId": "student-engagement",
       "dateColumn": "visit_date",
+      "acceptedFileTypes": [
+        "CSV",
+        "XLS",
+        "XLSX"
+      ],
       "requiredColumns": [
         "student_key",
         "student_level"
@@ -57,6 +77,11 @@
       "name": "Mosaic data",
       "unitId": "mosaic",
       "dateColumn": "visit_date",
+      "acceptedFileTypes": [
+        "CSV",
+        "XLS",
+        "XLSX"
+      ],
       "requiredColumns": [
         "student_key",
         "student_level"
@@ -67,6 +92,11 @@
       "name": "Graduate Student Life data",
       "unitId": "graduate-student-life",
       "dateColumn": "visit_date",
+      "acceptedFileTypes": [
+        "CSV",
+        "XLS",
+        "XLSX"
+      ],
       "requiredColumns": [
         "student_key",
         "student_level"
@@ -77,6 +107,11 @@
       "name": "Pride Center data",
       "unitId": "pride-center",
       "dateColumn": "visit_date",
+      "acceptedFileTypes": [
+        "CSV",
+        "XLS",
+        "XLSX"
+      ],
       "requiredColumns": [
         "student_key",
         "student_level"
@@ -87,6 +122,11 @@
       "name": "Veteran Student Life data",
       "unitId": "veteran-student-life",
       "dateColumn": "visit_date",
+      "acceptedFileTypes": [
+        "CSV",
+        "XLS",
+        "XLSX"
+      ],
       "requiredColumns": [
         "student_key",
         "student_level"

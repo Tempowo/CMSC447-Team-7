@@ -1,0 +1,87 @@
+{
+  "meta": {
+    "isSample": true,
+    "note": "Invented sample activity. Not real data."
+  },
+  "units": [
+    {
+      "id": "retriever-essentials",
+      "name": "Retriever Essentials"
+    },
+    {
+      "id": "retriever-care",
+      "name": "Retriever Care Center"
+    },
+    {
+      "id": "student-engagement",
+      "name": "Student Engagement"
+    },
+    {
+      "id": "mosaic",
+      "name": "Mosaic"
+    },
+    {
+      "id": "graduate-student-life",
+      "name": "Graduate Student Life"
+    },
+    {
+      "id": "pride-center",
+      "name": "Pride Center"
+    },
+    {
+      "id": "veteran-student-life",
+      "name": "Veteran Student Life"
+    }
+  ],
+  "activity": [
+    {
+      "id": "act-1",
+      "at": "2026-09-01T09:00:00",
+      "actor": "A. Morgan",
+      "action": "Added user",
+      "detail": "dokafor (Unit Staff, Mosaic)"
+    },
+    {
+      "id": "act-2",
+      "at": "2026-09-01T09:12:00",
+      "actor": "A. Morgan",
+      "action": "Added data source",
+      "detail": "Save-a-Swipe (Retriever Essentials)"
+    },
+    {
+      "id": "act-3",
+      "at": "2026-09-30T17:20:00",
+      "actor": "J. Rivera",
+      "action": "Removed upload",
+      "detail": "pantry_visits_sep_v1.csv (PantrySoft visits)"
+    },
+    {
+      "id": "act-4",
+      "at": "2026-10-01T11:03:00",
+      "actor": "K. Patel",
+      "action": "Uploaded file",
+      "detail": "swipe_donations_sep.xlsx (Save-a-Swipe)"
+    },
+    {
+      "id": "act-5",
+      "at": "2026-10-03T14:41:00",
+      "actor": "J. Rivera",
+      "action": "Uploaded file",
+      "detail": "pantry_visits_sep2026.csv (PantrySoft visits)"
+    },
+    {
+      "id": "act-6",
+      "at": "2026-10-15T10:05:00",
+      "actor": "A. Morgan",
+      "action": "Deactivated user",
+      "detail": "lchen (Unit Staff, Pride Center)"
+    },
+    {
+      "id": "act-7",
+      "at": "2026-11-02T09:15:00",
+      "actor": "J. Rivera",
+      "action": "Uploaded file",
+      "detail": "pantry_visits_oct2026.csv (PantrySoft visits)"
+    }
+  ]
+}
