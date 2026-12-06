@@ -14,6 +14,7 @@ const CSV_MIME_TYPE = "text/csv;charset=utf-8;";
 const CSV_LINE_BREAK = "\r\n";
 const CSV_FORMULA_STARTS = "=+-@\t\r";
 const UPLOADS_STORAGE_KEY = "dashboard-uploads";
+const REMOVALS_STORAGE_KEY = "dashboard-upload-removals";
 
 // Counts below this limit are hidden to protect privacy (SRS 4.3.10, BR-22). The limit is
 // a team proposal that stakeholders have not confirmed.
@@ -264,25 +265,59 @@ function downloadTextFile(fileName, text, mimeType) {
 
 // ===== Upload records (mock storage until there is a server) =====
 
+// Name: readStoredJson
+// Desc: Reads a saved value from this browser's storage and turns it back into data.
+// Precondition: key is the storage key; fallback is what to return if nothing usable is saved.
+// Postcondition: Returns the saved data, or fallback if nothing is saved, the text is unreadable, or the
+//                browser blocks storage.
+function readStoredJson(key, fallback) {
+
+    let storedValue = fallback;
+
+    // Browser storage can be blocked or hold bad text, so any problem just means "use the fallback"
+    try {
+        const savedText = localStorage.getItem(key);
+        if (savedText !== null) {
+            storedValue = JSON.parse(savedText);
+        }
+    } catch (error) {
+        storedValue = fallback;
+    }
+
+    return storedValue;
+
+}
+
+// Name: writeStoredJson
+// Desc: Saves data in this browser's storage as text.
+// Precondition: key is the storage key; value can be turned into JSON.
+// Postcondition: Returns true if it was saved, false if the browser would not store it.
+function writeStoredJson(key, value) {
+
+    let isSaved = false;
+
+    try {
+        localStorage.setItem(key, JSON.stringify(value));
+        isSaved = true;
+    } catch (error) {
+        isSaved = false;
+    }
+
+    return isSaved;
+
+}
+
 // Name: loadSavedUploads
 // Desc: Reads the upload records saved in this browser by the Upload Data page.
 // Precondition: None.
 // Postcondition: Returns a list of upload records (empty if none are saved or the saved text is unreadable).
 function loadSavedUploads() {
 
+    const savedValue = readStoredJson(UPLOADS_STORAGE_KEY, []);
     let uploads = [];
 
-    // Browser storage can be blocked or hold bad text, so any problem just means "no saved uploads"
-    try {
-        const savedText = localStorage.getItem(UPLOADS_STORAGE_KEY);
-        if (savedText !== null) {
-            const parsed = JSON.parse(savedText);
-            if (Array.isArray(parsed)) {
-                uploads = parsed;
-            }
-        }
-    } catch (error) {
-        uploads = [];
+    if (Array.isArray(savedValue)) {
+        uploads = savedValue;
     }
 
     return uploads;
@@ -296,17 +331,56 @@ function loadSavedUploads() {
 function saveUploadRecord(record) {
 
     const uploads = loadSavedUploads();
-    let isSaved = false;
 
     uploads.push(record);
 
-    try {
-        localStorage.setItem(UPLOADS_STORAGE_KEY, JSON.stringify(uploads));
-        isSaved = true;
-    } catch (error) {
-        isSaved = false;
-    }
+    const isSaved = writeStoredJson(UPLOADS_STORAGE_KEY, uploads);
 
     return isSaved;
+
+}
+
+// Name: loadUploadRemovals
+// Desc: Reads which uploads have been removed in this browser (the sample uploads and the saved ones).
+// Precondition: None.
+// Postcondition: Returns an object whose keys are upload ids and whose values are {removedAt, removedBy}.
+function loadUploadRemovals() {
+
+    const savedValue = readStoredJson(REMOVALS_STORAGE_KEY, {});
+    let removals = {};
+
+    if (savedValue !== null && typeof savedValue === "object" && !Array.isArray(savedValue)) {
+        removals = savedValue;
+    }
+
+    return removals;
+
+}
+
+// Name: saveUploadRemoval
+// Desc: Records that an upload was removed, and who removed it and when. The upload's record stays.
+// Precondition: uploadId is an upload's id; removedBy is the short name of the person removing it.
+// Postcondition: Returns true if the removal was saved, false if the browser would not store it.
+function saveUploadRemoval(uploadId, removedBy) {
+
+    const removals = loadUploadRemovals();
+
+    removals[uploadId] = { removedAt: new Date().toISOString(), removedBy: removedBy };
+
+    const isSaved = writeStoredJson(REMOVALS_STORAGE_KEY, removals);
+
+    return isSaved;
+
+}
+
+// Name: getUploaderName
+// Desc: Builds the short name stored with an upload or removal, such as "J. Rivera".
+// Precondition: session has firstName and lastName.
+// Postcondition: Returns the first initial, a dot, and the last name.
+function getUploaderName(session) {
+
+    const uploaderName = session.firstName.charAt(0) + ". " + session.lastName;
+
+    return uploaderName;
 
 }
